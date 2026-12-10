@@ -15,10 +15,10 @@ type Session = { date: string; profile: ProfileId; exercise: string; set: number
 export class AppComponent implements OnInit, OnDestroy {
   readonly weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
   readonly navItems = [
-    { id: 'dashboard', label: 'Inicio', icon: '◫' }, { id: 'training', label: 'Entrenamiento', icon: '↗' },
-    { id: 'calendar', label: 'Calendario', icon: '▦' }, { id: 'routines', label: 'Rutinas', icon: '▤' },
-    { id: 'exercises', label: 'Ejercicios', icon: '◎' }, { id: 'progress', label: 'Progreso', icon: '⌁' },
-    { id: 'history', label: 'Historial', icon: '◷' }, { id: 'settings', label: 'Ajustes', icon: '⚙' }
+    { id: 'dashboard', label: 'Inicio', short: 'Inicio', icon: '◫' }, { id: 'training', label: 'Entrenamiento', short: 'Entreno', icon: '↗' },
+    { id: 'calendar', label: 'Calendario', short: 'Plan', icon: '▦' }, { id: 'routines', label: 'Rutinas', short: 'Rutinas', icon: '▤' },
+    { id: 'exercises', label: 'Ejercicios', short: 'Ejerc.', icon: '◎' }, { id: 'progress', label: 'Progreso', short: 'Progreso', icon: '⌁' },
+    { id: 'history', label: 'Historial', short: 'Hist.', icon: '◷' }, { id: 'settings', label: 'Ajustes', short: 'Ajustes', icon: '⚙' }
   ];
   page = 'dashboard';
   today = new Date();
@@ -89,6 +89,8 @@ export class AppComponent implements OnInit, OnDestroy {
   authPassword = '';
   showPassword = false;
   authError = '';
+  showProfileSetup = false;
+  profileSetupDone = false;
   private userId: string | null = null;
   private syncErrorShown = false;
 
@@ -102,6 +104,7 @@ export class AppComponent implements OnInit, OnDestroy {
       const saved = localStorage.getItem('gymduo-v1');
       if (saved) { const data = JSON.parse(saved); this.plans = data.plans ?? this.plans; this.sessions = data.sessions ?? []; this.checked = data.checked ?? {}; this.setValues = data.setValues ?? {}; this.names = data.names ?? this.names; this.goals = data.goals ?? this.goals; this.exercises = data.exercises ?? this.exercises; }
     } catch { /* Keep the initial plan if browser storage is unavailable. */ }
+    if (this.names.mujer !== 'Valentina' || this.names.hombre !== 'Andrés') this.profileSetupDone = true;
     this.updateDate();
     void this.restoreSupabaseSession();
   }
@@ -158,7 +161,7 @@ export class AppComponent implements OnInit, OnDestroy {
   pauseTimer(): void { if (this.timerRunning) { this.stopTimer(); } else { this.timerRunning = true; this.timer = setInterval(() => { if (this.timerSeconds > 0) this.timerSeconds--; else { this.stopTimer(); this.notify('¡Descanso terminado!'); } }, 1000); } }
   stopTimer(): void { if (this.timer) clearInterval(this.timer); this.timer = undefined; this.timerRunning = false; }
   get timerLabel(): string { return `${Math.floor(this.timerSeconds / 60).toString().padStart(2, '0')}:${(this.timerSeconds % 60).toString().padStart(2, '0')}`; }
-  private snapshot(): GymDuoState { return { plans: this.plans, sessions: this.sessions, checked: this.checked, setValues: this.setValues, exercises: this.exercises, names: this.names, goals: this.goals }; }
+  private snapshot(): GymDuoState { return { plans: this.plans, sessions: this.sessions, checked: this.checked, setValues: this.setValues, exercises: this.exercises, names: this.names, goals: this.goals, profileSetupDone: this.profileSetupDone }; }
   private applySnapshot(data: GymDuoState): void {
     if (Array.isArray(data.plans)) this.plans = data.plans as DayPlan[];
     if (Array.isArray(data.sessions)) this.sessions = data.sessions as Session[];
@@ -167,6 +170,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (data.exercises && typeof data.exercises === 'object') this.exercises = data.exercises as Record<string, Exercise[]>;
     if (data.names && typeof data.names === 'object') this.names = data.names as Record<ProfileId, string>;
     if (data.goals && typeof data.goals === 'object') this.goals = data.goals as Record<ProfileId, string>;
+    this.profileSetupDone = data.profileSetupDone === true || this.names.mujer !== 'Valentina' || this.names.hombre !== 'Andrés';
   }
   private async restoreSupabaseSession(): Promise<void> {
     try { const user = await this.supabase.currentUser(); if (user) await this.activateUser(user.id); }
@@ -179,8 +183,10 @@ export class AppComponent implements OnInit, OnDestroy {
       const remoteState = await this.supabase.loadState(userId);
       if (remoteState) { this.applySnapshot(remoteState); this.saveLocalSnapshot(); }
       else await this.supabase.saveState(userId, this.snapshot());
+      this.showProfileSetup = !this.profileSetupDone;
       this.syncErrorShown = false;
     } catch {
+      this.showProfileSetup = !this.profileSetupDone;
       this.notify('Cuenta conectada. Ejecuta el SQL de Supabase para activar la sincronización de datos.');
     }
   }
@@ -191,7 +197,20 @@ export class AppComponent implements OnInit, OnDestroy {
       if (!this.syncErrorShown) { this.syncErrorShown = true; this.notify('No se pudo sincronizar. Revisa la configuración de Supabase.'); }
     });
   }
-  saveSettings(): void { this.persist(); this.notify('Perfiles actualizados'); }
+  saveSettings(): void {
+    if (this.names.mujer.trim() && this.names.hombre.trim()) this.profileSetupDone = true;
+    this.persist();
+    this.notify('Perfiles actualizados');
+  }
+  saveProfileNames(): void {
+    this.names.mujer = this.names.mujer.trim();
+    this.names.hombre = this.names.hombre.trim();
+    if (!this.names.mujer || !this.names.hombre) { this.notify('Escriban ambos nombres para continuar'); return; }
+    this.profileSetupDone = true;
+    this.showProfileSetup = false;
+    this.persist();
+    this.notify('¡El equipo D&L está listo!');
+  }
   async authenticate(): Promise<void> {
     this.authError = '';
     const email = this.authEmail.trim().toLowerCase();

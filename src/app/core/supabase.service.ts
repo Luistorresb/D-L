@@ -10,6 +10,7 @@ export type GymDuoState = {
   exercises: unknown;
   names: unknown;
   goals: unknown;
+  profileSetupDone: unknown;
 };
 
 @Injectable({ providedIn: 'root' })
