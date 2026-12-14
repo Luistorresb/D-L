@@ -1,0 +1,87 @@
+<main class="page">
+  <div class="page-head"><div>
+    <h1 class="display">La semana</h1>
+    <p>Elijan un día para cambiar ejercicios, series o pesos. Todo se guarda solo.</p>
+  </div></div>
+
+  <div class="days" role="group" aria-label="Días">
+    @for (name of weekdays; track name; let i = $index) {
+      <button [class.on]="index() === i" [class.rest]="!store.days()[i].stations.length" [attr.aria-pressed]="index() === i" (click)="pick(i)">
+        <span>{{ name }}</span>
+        <b class="display">{{ store.days()[i].title }}</b>
+        <small>{{ muscles(i).join(', ') || 'Recuperación' }}</small>
+      </button>
+    }
+  </div>
+
+  <section>
+    <div class="head">
+      <div>
+        <h2 class="display h2">{{ weekdays[index()] }}: {{ day().title.toLowerCase() }}</h2>
+        <p class="muted">{{ day().stations.length ? day().stations.length + ' estaciones' : 'Sin ejercicios. Agreguen uno para convertirlo en día de entrenamiento.' }}</p>
+      </div>
+      <label class="field swap">Cambiar este día con
+        <select #other (change)="swap(other)">
+          <option value="">Elegir día</option>
+          @for (name of weekdays; track name; let i = $index) { @if (i !== index()) { <option [value]="i">{{ name }}: {{ store.days()[i].title }}</option> } }
+        </select>
+      </label>
+    </div>
+
+    <ol>
+      @for (s of day().stations; track s.id; let i = $index) {
+        <li [class.open]="editing() === s.id">
+          <button class="row" [attr.aria-expanded]="editing() === s.id" (click)="editing.set(editing() === s.id ? null : s.id)">
+            <span class="thumbs">
+              @if (isShared(s)) { <app-media [exercise]="store.exercise(s.mujer!.ex)" mode="end" /> }
+              @else { @for (p of profiles; track p) { @if (s[p]) { <app-media [exercise]="store.exercise(s[p]!.ex)" mode="end" /> } } }
+            </span>
+            <span class="what">
+              @if (isShared(s)) { <b>{{ store.exercise(s.mujer!.ex).name }}</b> }
+              @for (p of profiles; track p) {
+                @if (s[p]; as rx) { <span [attr.data-p]="p"><i class="dot"></i>{{ isShared(s) ? '' : store.exercise(rx.ex).name + ', ' }}{{ text(rx) }}</span> }
+              }
+            </span>
+            <app-icon [name]="editing() === s.id ? 'minus' : 'plus'" />
+          </button>
+          @if (editing() === s.id) {
+            <div class="editor">
+              @for (p of profiles; track p) {
+                <fieldset [attr.data-p]="p">
+                  <legend><i class="dot"></i>{{ store.name(p) }}</legend>
+                  <label class="field">Ejercicio
+                    <select (change)="change(i, p, $any($event.target).value)">
+                      <option value="" [selected]="!s[p]" [disabled]="!s[p === 'mujer' ? 'hombre' : 'mujer']">No participa</option>
+                      @for (g of groups(); track g.name) {
+                        <optgroup [label]="g.name">@for (e of g.items; track e.id) { <option [value]="e.id" [selected]="s[p]?.ex === e.id">{{ e.name }}</option> }</optgroup>
+                      }
+                    </select>
+                  </label>
+                  @if (s[p]; as rx) {
+                    <div class="fields">
+                      @for (f of fields(rx); track f.key) {
+                        <label class="field">{{ f.label }}<input type="number" inputmode="decimal" min="0" [step]="f.key === 'kg' ? 'any' : f.step" [value]="rx[f.key]" (change)="set(i, p, f.key, $any($event.target).value)"></label>
+                      }
+                    </div>
+                  }
+                </fieldset>
+              }
+              <div class="tools">
+                <button class="btn ghost" [disabled]="i === 0" (click)="move(i, -1)"><app-icon name="up" />Subir</button>
+                <button class="btn ghost" [disabled]="i === day().stations.length - 1" (click)="move(i, 1)"><app-icon name="down" />Bajar</button>
+                <button class="btn ghost" (click)="remove(i)"><app-icon name="trash" />Quitar</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+
+    <label class="field add">Agregar una estación
+      <select #fresh (change)="add(fresh)">
+        <option value="">Elegir ejercicio</option>
+        @for (g of groups(); track g.name) { <optgroup [label]="g.name">@for (e of g.items; track e.id) { <option [value]="e.id">{{ e.name }}</option> }</optgroup> }
+      </select>
+    </label>
+  </section>
+</main>

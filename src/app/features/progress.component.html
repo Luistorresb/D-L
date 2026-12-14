@@ -1,0 +1,121 @@
+<main class="page" [attr.data-p]="who()">
+  <div class="page-head">
+    <h1 class="display">Progreso</h1>
+    <div class="who" role="group" aria-label="De quién">
+      @for (p of profiles; track p) { <button [attr.data-p]="p" [class.on]="who() === p" [attr.aria-pressed]="who() === p" (click)="choose(p)">{{ store.name(p) }}</button> }
+    </div>
+  </div>
+
+  <section class="body">
+    <div class="section-head">
+      <div>
+        <h2 class="display h2">Medidas</h2>
+        <p class="muted">{{ store.team().goals[who()] }}</p>
+      </div>
+      <div class="tabs" role="group" aria-label="Medida">
+        @for (m of metrics; track m.id) { <button [class.on]="metric() === m.id" [attr.aria-pressed]="metric() === m.id" (click)="metric.set(m.id); hover.set(null)">{{ m.label }}</button> }
+      </div>
+    </div>
+    <div class="measure">
+      @if (chart(); as c) {
+        <div class="reading">
+          <b class="num">{{ num((hover() ?? c.last).value) }}<small> {{ current().unit }}</small></b>
+          <span class="muted">{{ short((hover() ?? c.last).day) }}</span>
+          @if (c.points.length > 1) { <span>{{ signed(c.delta) }} {{ current().unit }} desde {{ short(c.points[0].day) }}</span> }
+        </div>
+        <div class="plot">
+          <div class="axis" aria-hidden="true">@for (t of c.ticks; track t.value) { <span [style.top.%]="t.y">{{ t.value }}</span> }</div>
+          <div class="area" (pointermove)="move($event)" (pointerdown)="move($event)" (pointerleave)="hover.set(null)">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" [attr.aria-label]="current().label + ' de ' + store.name(who()) + ' en el tiempo'">
+              @for (t of c.ticks; track t.value) { <path class="grid" [attr.d]="'M0 ' + t.y + 'H100'" /> }
+              @if (hover(); as h) { <path class="cross" [attr.d]="'M' + h.x + ' 0V100'" /> }
+              <path class="line" [attr.d]="c.path" />
+            </svg>
+            @for (p of c.points; track p.day) {
+              @if (c.points.length < 15 || p === c.last || p === hover()) { <i class="point" [class.on]="p === hover()" [style.left.%]="p.x" [style.top.%]="p.y"></i> }
+            }
+          </div>
+          <div class="dates muted" aria-hidden="true"><span>{{ short(c.points[0].day) }}</span>@if (c.points.length > 1) { <span>{{ short(c.last.day) }}</span> }</div>
+        </div>
+      } @else {
+        <p class="empty">Registra {{ metric() === 'kg' ? 'tu peso' : metric() === 'waist' ? 'tu cintura' : 'tu cadera' }} una vez por semana, siempre a la misma hora, y aquí verás la tendencia.</p>
+      }
+      <form (submit)="$event.preventDefault(); save(value)">
+        <label class="field">{{ current().label }} de hoy ({{ current().unit }})<input #value type="text" inputmode="decimal" autocomplete="off"></label>
+        <button class="btn">Guardar</button>
+      </form>
+      @if (entries().length) {
+        <details><summary>Ver todos los registros</summary>
+          <table><thead><tr><th>Fecha</th><th>{{ current().label }}</th></tr></thead><tbody>
+            @for (b of entries().slice().reverse(); track b.day) { <tr><td>{{ short(b.day) }}</td><td>{{ num(b[metric()]!) }} {{ current().unit }}</td></tr> }
+          </tbody></table>
+        </details>
+      }
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2 class="display h2">Esta semana</h2>
+        <p class="muted">{{ num(totals().sets) }} series, {{ num(totals().kilos) }} kg movidos y {{ num(totals().cardio) }} min de cardio</p>
+      </div>
+    </div>
+    <ul class="muscles">
+      @for (m of muscles(); track m.name) {
+        <li><span>{{ m.name }}</span>
+          <span class="bar" [title]="m.name + ': ' + m.done + ' de ' + m.plan + ' series'"><i class="plan" [style.width.%]="m.planWidth"></i><i class="done" [style.width.%]="m.doneWidth"></i></span>
+          <span class="value">{{ m.done }} de {{ m.plan }}</span></li>
+      }
+    </ul>
+    <p class="muted note">Series hechas frente a las planeadas, por grupo muscular.</p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2 class="display h2">Constancia</h2>
+        <p class="muted">{{ together() === 1 ? '1 día juntos' : together() + ' días juntos' }} en las últimas 8 semanas</p>
+      </div>
+      <p class="legend">@for (p of profiles; track p) { <span [attr.data-p]="p"><i class="dot"></i>{{ store.name(p) }}</span> }</p>
+    </div>
+    <div class="weeks">
+      <div class="names muted" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      @for (week of weeks(); track $index) {
+        <div>
+          @for (d of week; track d.key) {
+            <span class="cell" [class.future]="d.future" [title]="d.label" role="img" [attr.aria-label]="d.label"><i data-p="mujer" [class.on]="d.mujer"></i><i data-p="hombre" [class.on]="d.hombre"></i></span>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (records().length) {
+    <section>
+      <div class="section-head"><h2 class="display h2">Mejores marcas</h2></div>
+      <ul class="records">
+        @for (r of records(); track r.name) {
+          <li><span>{{ r.name }}</span><b class="num">{{ num(r.kg) }} kg</b><small class="muted">{{ r.gain > 0 ? '+' + num(r.gain) + ' kg desde que empezó' : 'por ' + r.reps + ' repeticiones' }}</small></li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section>
+    <div class="section-head"><h2 class="display h2">Historial</h2></div>
+    @if (history().length) {
+      <div class="history">
+        @for (h of history().slice(0, shown()); track h.key; let first = $first) {
+          <details [open]="first">
+            <summary><b>{{ h.label }}</b><span class="muted">{{ h.sets }} series</span></summary>
+            <ul>@for (r of h.rows; track r.name) { <li><span>{{ r.name }}</span><span class="muted">{{ r.detail }}</span></li> }</ul>
+          </details>
+        }
+      </div>
+      @if (history().length > shown()) { <button class="btn ghost more" (click)="shown.set(shown() + 10)">Ver más días</button> }
+    } @else {
+      <div class="empty"><p>{{ store.name(who()) }} todavía no tiene series registradas.</p><button class="btn" (click)="train.emit()">Ir al plan de hoy<app-icon name="right" /></button></div>
+    }
+  </section>
+</main>

@@ -1,0 +1,107 @@
+<main class="page">
+  <section class="top">
+    <div class="week" role="group" aria-label="Días de la semana">
+      @for (name of weekdays; track name; let i = $index) {
+        <button [class.on]="index() === i" [class.rest]="!store.days()[i].stations.length" [attr.aria-pressed]="index() === i"
+          [attr.aria-label]="name + ', ' + store.days()[i].title" (click)="pick(i)">
+          <span>{{ i === store.todayIndex() ? 'Hoy' : name.slice(0, 3) }}</span>
+          <b class="num">{{ store.dateOf(i).getDate() }}</b>
+          <span class="marks">
+            @for (p of profiles; track p) { <i [attr.data-p]="p" [class.done]="store.trained(p, store.dateOf(i))"></i> }
+          </span>
+        </button>
+      }
+    </div>
+    <div class="title">
+      <h1 class="display">{{ day().title }}</h1>
+      @if (store.streak() > 0) {
+        <button class="streak" (click)="progress.emit()"><b class="num">{{ store.streak() }}</b>{{ store.streak() === 1 ? 'día de racha' : 'días de racha' }}</button>
+      }
+    </div>
+  </section>
+
+  @if (day().stations.length) {
+    <section class="duo" aria-label="El plan de cada uno">
+      @for (p of profiles; track p) {
+        <article class="half" [attr.data-p]="p" [class.open]="open() === p" [class.closed]="open() && open() !== p">
+          <div class="bg">@if (hero(p); as ex) { <app-media [exercise]="ex" /> }</div>
+          <button class="cover" [attr.aria-expanded]="open() === p" [attr.aria-label]="'Ver los ejercicios de ' + store.name(p)" (click)="toggle(p)"></button>
+          <div class="copy">
+            <p class="person">{{ store.name(p) }}</p>
+            <h2 class="display">{{ day().focus[p] }}</h2>
+            <div class="inner">
+              <ul>
+                @for (item of list(p); track $index) {
+                  <li><button (mouseenter)="show(p, $index)" (focus)="show(p, $index)" (click)="store.detail.set(item.ex)">
+                    <span>{{ item.ex.name }}</span><span class="num">{{ item.done }}/{{ item.rx.sets }}</span>
+                  </button></li>
+                }
+              </ul>
+            </div>
+          </div>
+          <div class="meter" role="img" [attr.aria-label]="store.progress(p, day(), date()) + ' por ciento completado'"><i [style.width.%]="store.progress(p, day(), date())"></i></div>
+          @if (p === 'mujer' && isToday()) {
+            <button class="start" (click)="train.emit(index())"><app-icon name="play" />{{ finished() ? 'Repasar' : started() ? 'Seguir' : 'Empezar' }}</button>
+          }
+        </article>
+      }
+    </section>
+
+    <section class="route">
+      <div class="route-head">
+        <div>
+          <h2 class="display h2">El recorrido</h2>
+          <p class="muted">{{ day().stations.length }} estaciones, {{ shared() }} por turnos en el mismo equipo. Toca una foto para ver la técnica.</p>
+        </div>
+        <button class="btn ghost" (click)="edit.emit()">Cambiar plan</button>
+      </div>
+      <ol>
+        @for (station of day().stations; track station.id) {
+          <li [class.shared]="isShared(station)">
+            <span class="n num" aria-hidden="true">{{ $index + 1 }}</span>
+            @if (isShared(station)) {
+              <div class="card">
+                <button class="shot" (click)="store.detail.set(store.exercise(station.mujer!.ex))" [attr.aria-label]="'Ver técnica de ' + store.exercise(station.mujer!.ex).name"><app-media [exercise]="store.exercise(station.mujer!.ex)" /></button>
+                <div class="body">
+                  <h3>{{ store.exercise(station.mujer!.ex).name }}</h3>
+                  <p class="muted">Por turnos</p>
+                  <div class="both">
+                    @for (p of profiles; track p) {
+                      <div class="rx" [attr.data-p]="p"><i class="dot"></i><span>{{ store.name(p) }}</span><b>{{ text(p, station[p]!) }}</b>
+                        @if (raised(p, station[p]!); as r) { <small>Hoy sube {{ r }} kg</small> }
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            } @else {
+              @for (p of profiles; track p) {
+                @if (station[p]; as rx) {
+                  <div class="card" [attr.data-p]="p">
+                    <button class="shot" (click)="store.detail.set(store.exercise(rx.ex))" [attr.aria-label]="'Ver técnica de ' + store.exercise(rx.ex).name"><app-media [exercise]="store.exercise(rx.ex)" /></button>
+                    <div class="body">
+                      <h3>{{ store.exercise(rx.ex).name }}</h3>
+                      <p class="muted">{{ station.mujer && station.hombre ? 'Al mismo tiempo' : 'En solitario' }}</p>
+                      <div class="rx"><i class="dot"></i><span>{{ store.name(p) }}</span><b>{{ text(p, rx) }}</b>
+                        @if (raised(p, rx); as r) { <small>Hoy sube {{ r }} kg</small> }
+                      </div>
+                    </div>
+                  </div>
+                }
+              }
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  } @else {
+    <section class="rest-day">
+      <div class="circles" aria-hidden="true"><i></i><i></i></div>
+      <div>
+        <h2 class="display">El músculo crece hoy</h2>
+        <p>Duerman bien, tomen agua y, si el cuerpo lo pide, salgan a caminar juntos entre 30 y 40 minutos.</p>
+        @if (next() !== null) { <button class="btn" (click)="pick(next()!)">Ver {{ weekdays[next()!].toLowerCase() }}: {{ store.days()[next()!].title.toLowerCase() }}</button> }
+      </div>
+    </section>
+  }
+</main>

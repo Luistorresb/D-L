@@ -1,0 +1,128 @@
+<div class="player" role="dialog" aria-modal="true" [attr.aria-label]="'Entrenamiento: ' + day().title">
+  @if (summary()) {
+    <section class="summary">
+      <div class="circles" aria-hidden="true"><i></i><i></i></div>
+      <h2 class="display">Hecho, equipo</h2>
+      <p class="muted">{{ day().title }}, {{ minutes() }} min en esta sesión</p>
+      <div class="totals">
+        @for (p of profiles; track p) {
+          @if (totals(p); as t) {
+            <div [attr.data-p]="p">
+              <h3>{{ store.name(p) }}</h3>
+              <p><b class="num">{{ t.percent }}%</b> del plan</p>
+              <p><b class="num">{{ t.sets }}</b> series</p>
+              <p><b class="num">{{ num(t.kilos) }}</b> kg movidos</p>
+              @if (t.cardio) { <p><b class="num">{{ t.cardio }}</b> min de cardio</p> }
+            </div>
+          }
+        }
+      </div>
+      <div class="actions">
+        <button class="btn" (click)="closed.emit()">Terminar</button>
+        <button class="btn ghost" (click)="summary.set(false)">Volver a la sesión</button>
+      </div>
+    </section>
+  } @else {
+    <header>
+      <button class="icon-btn" (click)="closed.emit()" aria-label="Salir del entrenamiento"><app-icon name="x" /></button>
+      <ol class="track" aria-label="Estaciones">
+        @for (s of stations(); track s.id) {
+          <li><button [class.on]="$index === at()" (click)="go($index)" [attr.aria-label]="'Estación ' + ($index + 1)" [attr.aria-current]="$index === at() ? 'step' : null">
+            @for (p of profiles; track p) { @if (s[p] && (who() === 'duo' || who() === p)) { <span [attr.data-p]="p"><i [style.width.%]="stationProgress(s, p)"></i></span> } }
+          </button></li>
+        }
+      </ol>
+      <select aria-label="Quién entrena" [value]="who()" (change)="setWho($any($event.target).value)">
+        <option value="duo">Juntos</option>
+        @for (p of profiles; track p) { <option [value]="p">Solo {{ store.name(p) }}</option> }
+      </select>
+    </header>
+
+    @if (station(); as s) {
+      <div class="stage" [class.split]="people().length === 2 && !turns()" [class.finished]="turns() && stationDone()">
+        @for (p of people(); track p) {
+          <section class="panel" [attr.data-p]="p" [attr.data-state]="state(p)" [attr.aria-label]="store.name(p)">
+            @switch (state(p)) {
+              @case ('active') {
+                <div class="active">
+                  <button class="media" (click)="store.detail.set(ex(p))" [attr.aria-label]="'Ver técnica de ' + ex(p).name"><app-media [exercise]="ex(p)" /></button>
+                  <div class="main">
+                    <div class="head">
+                      <p class="name">{{ turns() ? 'Turno de ' + store.name(p) : store.name(p) }}</p>
+                      <h2 class="display">{{ ex(p).name }}</h2>
+                      <p class="previous">{{ previous(p) }}</p>
+                    </div>
+
+                    <div class="sets" role="group" aria-label="Series">
+                      @for (item of sets(p); track item.set) {
+                        <button [class.done]="item.done" [class.current]="item.current" [disabled]="!item.done" (click)="undo(p, item.set)"
+                          [attr.aria-label]="'Serie ' + item.set + (item.done ? ' hecha, tocar para borrar' : '')">
+                          @if (item.done) { <app-icon name="check" /> } @else { {{ item.set }} }
+                        </button>
+                      }
+                      @if (restLeft(p); as left) {
+                        <button class="rest" (click)="skipRest(p)"><span class="num">{{ clock(left) }}</span> de descanso</button>
+                      }
+                    </div>
+
+                    @if (workLeft(p) !== null) {
+                      <div class="running">
+                        <p class="num count" role="timer">{{ clock(workLeft(p)!) }}</p>
+                        <div class="two">
+                          <button class="go" (click)="stopWork(p)">Guardar ya</button>
+                          <button class="sub" (click)="cancelWork(p)">Cancelar</button>
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="inputs">
+                        @if (ex(p).step) {
+                          <div class="stepper">
+                            <button (click)="change(p, 'kg', draft(p).kg - ex(p).step)" aria-label="Menos peso"><app-icon name="minus" /></button>
+                            <label><input class="num" type="number" inputmode="decimal" min="0" step="any" [value]="draft(p).kg" (change)="change(p, 'kg', $any($event.target).value)"><span>Kilos</span></label>
+                            <button (click)="change(p, 'kg', draft(p).kg + ex(p).step)" aria-label="Más peso"><app-icon name="plus" /></button>
+                          </div>
+                        }
+                        <div class="stepper">
+                          <button (click)="change(p, 'value', draft(p).value - valueStep(p))" [attr.aria-label]="'Menos ' + unitName(p)"><app-icon name="minus" /></button>
+                          <label><input class="num" type="number" inputmode="numeric" min="1" [value]="draft(p).value" (change)="change(p, 'value', $any($event.target).value)"><span>{{ unitName(p) }}</span></label>
+                          <button (click)="change(p, 'value', draft(p).value + valueStep(p))" [attr.aria-label]="'Más ' + unitName(p)"><app-icon name="plus" /></button>
+                        </div>
+                      </div>
+                      @if (ex(p).unit === 'reps') {
+                        <button class="go" (click)="complete(p)">Serie {{ nextSet(p) }} lista</button>
+                      } @else {
+                        <div class="two">
+                          <button class="go" (click)="startWork(p)"><app-icon name="play" />Iniciar</button>
+                          <button class="sub" (click)="complete(p)">Ya lo hice</button>
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+              @case ('waiting') {
+                <button class="waiting" (click)="takeTurn(p)" [attr.aria-label]="'Pasar el turno a ' + store.name(p)">
+                  <span><b>{{ store.name(p) }}</b><small>Sigue con la serie {{ nextSet(p) }} de {{ rx(p).sets }}</small></span>
+                  <span class="num left">{{ restLeft(p) ? clock(restLeft(p)) : 'Listo' }}</span>
+                </button>
+              }
+              @case ('done') {
+                <div class="finish">
+                  <span class="tick"><app-icon name="check" /></span>
+                  <p><b>{{ store.name(p) }}</b>{{ rx(p).sets === 1 ? 'Completado' : rx(p).sets + ' series completas' }}</p>
+                  <button class="sub" (click)="undo(p, rx(p).sets)">Corregir</button>
+                </div>
+              }
+            }
+          </section>
+        }
+      </div>
+
+      <footer>
+        <button class="icon-btn" [disabled]="at() === 0" (click)="go(at() - 1)" aria-label="Estación anterior"><app-icon name="left" /></button>
+        <p><b>Estación {{ at() + 1 }} de {{ stations().length }}</b><span>{{ turns() ? 'Por turnos en el mismo equipo' : people().length === 2 ? 'Cada uno lo suyo, al mismo tiempo' : 'En solitario' }}</span></p>
+        <button class="next" [class.on]="stationDone()" (click)="go(at() + 1)">{{ isLast() ? 'Terminar' : 'Siguiente' }}<app-icon name="right" /></button>
+      </footer>
+    }
+  }
+</div>

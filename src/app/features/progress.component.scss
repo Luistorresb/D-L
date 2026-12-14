@@ -1,0 +1,67 @@
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; }
+.section-head p { margin-top: 6px; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 600; color: var(--ink-2); }
+.tabs .on { background: var(--ink); color: #fff; }
+
+.measure { display: grid; gap: 22px; padding: 22px 20px; border-radius: 24px; background: var(--paper); }
+.reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.reading b { font-size: 2.9rem; line-height: 1; }
+.reading small { font-size: 1.1rem; }
+.plot { display: grid; grid-template-columns: 34px 1fr; gap: 8px 6px; }
+.axis { position: relative; height: 220px; font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; right: 4px; transform: translateY(-50%); }
+.area { position: relative; height: 220px; margin: 0 8px; touch-action: pan-y; cursor: crosshair; }
+svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+svg path { fill: none; vector-effect: non-scaling-stroke; }
+.grid { stroke: #e6e6ee; stroke-width: 1; }
+.cross { stroke: var(--ink-2); stroke-width: 1; }
+.line { stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.point { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--c); border: 2px solid var(--paper); pointer-events: none; transition: transform .2s var(--out); }
+.point.on { transform: scale(1.5); }
+.dates { grid-column: 2; display: flex; justify-content: space-between; margin: 0 8px; font-size: .85rem; }
+form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+form .field { flex: 1 1 180px; max-width: 280px; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+table { width: 100%; max-width: 420px; border-collapse: collapse; }
+th, td { padding: 8px 0; text-align: left; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.empty { display: grid; justify-items: start; gap: 16px; max-width: 56ch; }
+
+.muscles { display: grid; gap: 12px; }
+.muscles li { display: grid; grid-template-columns: 96px 1fr 72px; align-items: center; gap: 10px; }
+.bar { position: relative; height: 14px; }
+.bar i { position: absolute; left: 0; top: 0; height: 100%; border-radius: 0 4px 4px 0; }
+.plan { background: color-mix(in srgb, var(--c) 18%, var(--paper)); }
+.done { background: var(--c); transition: width .6s var(--out); }
+.value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.note { margin-top: 14px; font-size: .9rem; }
+
+.legend { display: flex; gap: 16px; font-weight: 600; }
+.legend span { display: flex; align-items: center; gap: 7px; }
+.weeks { display: grid; grid-template-columns: 18px repeat(8, minmax(0, 44px)); gap: 5px; }
+.weeks > div { display: grid; gap: 5px; }
+.names span { display: grid; place-items: center; font-size: .8rem; }
+.cell { position: relative; aspect-ratio: 1; border-radius: 25%; overflow: hidden; background: var(--paper); }
+.cell i { position: absolute; inset: 0; opacity: 0; background: var(--c); transition: opacity .3s; }
+.cell i.on { opacity: 1; }
+.cell i[data-p='mujer'] { clip-path: polygon(0 0, 97% 0, 0 97%); }
+.cell i[data-p='hombre'] { clip-path: polygon(100% 3%, 100% 100%, 3% 100%); }
+.future { opacity: .4; }
+
+.records { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 24px; }
+.records li { display: grid; align-content: start; gap: 4px; padding-top: 12px; border-top: 2px solid var(--c); }
+.records b { font-size: 1.7rem; }
+
+.history { border-top: 1px solid var(--line); }
+.history details { border-bottom: 1px solid var(--line); }
+.history summary { justify-content: space-between; gap: 12px; min-height: 58px; }
+.history ul { display: grid; gap: 9px; padding-bottom: 18px; }
+.history li { display: grid; gap: 1px; }
+.more { margin-top: 18px; }
+
+@media (min-width: 900px) {
+  .measure { padding: 32px; }
+  .axis, .area { height: 280px; }
+  .muscles li { grid-template-columns: 130px 1fr 90px; }
+  .history li { grid-template-columns: 260px 1fr; }
+}

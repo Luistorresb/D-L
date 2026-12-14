@@ -1,17 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
-
-export type GymDuoState = {
-  plans: unknown;
-  sessions: unknown;
-  checked: unknown;
-  setValues: unknown;
-  exercises: unknown;
-  names: unknown;
-  goals: unknown;
-  profileSetupDone: unknown;
-};
+import { AppState } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class SupabaseService {
@@ -38,13 +28,13 @@ export class SupabaseService {
     return data.session?.user ?? null;
   }
 
-  async loadState(userId: string): Promise<GymDuoState | null> {
+  async loadState(userId: string): Promise<unknown> {
     const { data, error } = await this.client.from('gymduo_state').select('payload').eq('user_id', userId).maybeSingle();
     if (error) throw error;
-    return data?.payload as GymDuoState | null;
+    return data?.payload ?? null;
   }
 
-  async saveState(userId: string, payload: GymDuoState): Promise<void> {
+  async saveState(userId: string, payload: AppState): Promise<void> {
     const { error } = await this.client.from('gymduo_state').upsert({ user_id: userId, payload, updated_at: new Date().toISOString() });
     if (error) throw error;
   }
