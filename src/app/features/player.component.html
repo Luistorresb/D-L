@@ -1,11 +1,12 @@
 <div class="player" role="dialog" aria-modal="true" [attr.aria-label]="'Entrenamiento: ' + day().title">
   @if (summary()) {
     <section class="summary">
+      <app-confetti />
       <div class="circles" aria-hidden="true"><i></i><i></i></div>
-      <h2 class="display">Hecho, equipo</h2>
+      <h2 class="display">{{ heading() }}</h2>
       <p class="muted">{{ day().title }}, {{ minutes() }} min en esta sesión</p>
-      <div class="totals">
-        @for (p of profiles; track p) {
+      <div class="totals" [class.one]="team().length === 1">
+        @for (p of team(); track p) {
           @if (totals(p); as t) {
             <div [attr.data-p]="p">
               <h3>{{ store.name(p) }}</h3>
@@ -13,6 +14,8 @@
               <p><b class="num">{{ t.sets }}</b> series</p>
               <p><b class="num">{{ num(t.kilos) }}</b> kg movidos</p>
               @if (t.cardio) { <p><b class="num">{{ t.cardio }}</b> min de cardio</p> }
+              @if (t.stars) { <p><b class="num">{{ num(t.stars) }}</b> de 5 estrellas</p> }
+              @if (t.sets) { <p class="love">{{ farewell(p) }}</p> }
             </div>
           }
         }
@@ -32,9 +35,9 @@
           </button></li>
         }
       </ol>
-      <select aria-label="Quién entrena" [value]="who()" (change)="setWho($any($event.target).value)">
-        <option value="duo">Juntos</option>
-        @for (p of profiles; track p) { <option [value]="p">Solo {{ store.name(p) }}</option> }
+      <select aria-label="Quién entrena" (change)="setWho($any($event.target).value)">
+        <option value="duo" [selected]="who() === 'duo'">Juntos</option>
+        @for (p of profiles; track p) { <option [value]="p" [selected]="who() === p">Solo {{ store.name(p) }}</option> }
       </select>
     </header>
 
@@ -61,7 +64,10 @@
                         </button>
                       }
                       @if (restLeft(p); as left) {
-                        <button class="rest" (click)="skipRest(p)"><span class="num">{{ clock(left) }}</span> de descanso</button>
+                        <span class="rest">
+                          <button (click)="skipRest(p)" aria-label="Saltar el descanso"><span class="num">{{ clock(left) }}</span><span class="word"> de descanso</span></button>
+                          <button (click)="moreRest(p)" aria-label="Descansar 30 segundos más">+30 s</button>
+                        </span>
                       }
                     </div>
 
@@ -89,11 +95,15 @@
                         </div>
                       </div>
                       @if (ex(p).unit === 'reps') {
-                        <button class="go" (click)="complete(p)">Serie {{ nextSet(p) }} lista</button>
-                      } @else {
                         <div class="two">
+                          <button class="go" (click)="complete(p)">Serie {{ nextSet(p) }} lista</button>
+                          <button class="sub" (click)="finish(p)" [attr.aria-label]="'Dar por terminado ' + ex(p).name">Todo hecho</button>
+                        </div>
+                      } @else {
+                        <div class="two" [class.three]="rx(p).sets > 1">
                           <button class="go" (click)="startWork(p)"><app-icon name="play" />Iniciar</button>
                           <button class="sub" (click)="complete(p)">Ya lo hice</button>
+                          @if (rx(p).sets > 1) { <button class="sub" (click)="finish(p)" [attr.aria-label]="'Dar por terminado ' + ex(p).name">Todo hecho</button> }
                         </div>
                       }
                     }
@@ -120,9 +130,12 @@
 
       <footer>
         <button class="icon-btn" [disabled]="at() === 0" (click)="go(at() - 1)" aria-label="Estación anterior"><app-icon name="left" /></button>
-        <p><b>Estación {{ at() + 1 }} de {{ stations().length }}</b><span>{{ turns() ? 'Por turnos en el mismo equipo' : people().length === 2 ? 'Cada uno lo suyo, al mismo tiempo' : 'En solitario' }}</span></p>
+        <p><b>{{ kindText(s) || 'Estación' }} {{ kindText(s) ? '(' + (at() + 1) + ' de ' + stations().length + ')' : (at() + 1) + ' de ' + stations().length }}</b><span>{{ turns() ? 'Por turnos en el mismo equipo' : people().length === 2 ? 'Cada uno lo suyo, al mismo tiempo' : 'En solitario' }}</span></p>
         <button class="next" [class.on]="stationDone()" (click)="go(at() + 1)">{{ isLast() ? 'Terminar' : 'Siguiente' }}<app-icon name="right" /></button>
       </footer>
     }
+  }
+  @for (item of party().slice(0, 1); track item) {
+    <app-celebration [item]="item" [day]="day()" [next]="nextLabel(item.p)" (closed)="endParty($event)" />
   }
 </div>

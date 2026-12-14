@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { clock, isShared, num } from '../core/format';
+import { cheerText } from '../core/cheers';
+import { clock, isShared, kindText, num } from '../core/format';
 import { GymStore } from '../core/gym-store';
 import { Exercise, PROFILES, ProfileId, Rx, Station } from '../core/models';
+import { CelebrationComponent, Finished } from '../ui/celebration.component';
+import { ConfettiComponent } from '../ui/confetti.component';
 import { ExerciseMediaComponent } from '../ui/exercise-media.component';
 import { IconComponent } from '../ui/icon.component';
 
@@ -11,7 +14,7 @@ interface Draft { value: number; kg: number; }
 
 /** Entrenamiento a pantalla completa: el color dominante dice de quién es el turno. */
 @Component({
-  selector: 'app-player', standalone: true, imports: [ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-player', standalone: true, imports: [CelebrationComponent, ConfettiComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player.component.html', styleUrl: './player.component.scss'
 })
 export class PlayerComponent implements OnInit, OnDestroy {
@@ -21,8 +24,11 @@ export class PlayerComponent implements OnInit, OnDestroy {
   readonly profiles = PROFILES;
   readonly clock = clock;
   readonly num = num;
+  readonly kindText = kindText;
 
-  readonly who = signal<Who>('duo');
+  readonly who = signal<Who>(this.store.me() ?? 'duo');
+  /** Ejercicios recién terminados, en espera de su celebración. */
+  readonly party = signal<Finished[]>([]);
   readonly at = signal(0);
   readonly summary = signal(false);
   private readonly forced = signal<ProfileId | null>(null);
@@ -70,7 +76,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:visibilitychange') onVisible(): void { if (document.visibilityState === 'visible') void this.keepAwake(); }
-  @HostListener('document:keydown.escape') onEscape(): void { if (!this.store.detail()) this.closed.emit(); }
+  @HostListener('document:keydown.escape') onEscape(): void { if (!this.store.detail() && !this.party().length) this.closed.emit(); }
 
   private async keepAwake(): Promise<void> {
     try { this.lock = await (navigator as any).wakeLock?.request('screen'); } catch { /* Sin permiso: la pantalla se apaga como siempre. */ }
@@ -108,12 +114,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
   draft(p: ProfileId): Draft {
     const saved = this.drafts()[this.key(p)];
     if (saved) return saved;
-    const rx = this.rx(p), next = this.nextSet(p);
-    const previous = next > 1 ? this.store.log(p, rx, next - 1, this.store.today()) : undefined;
-    if (previous) return { value: previous.reps, kg: previous.weight };
-    const s = this.store.suggest(p, rx);
-    const value = s.last && !s.raised && this.ex(p).unit === 'reps' ? Math.min(rx.max, Math.max(rx.min, s.last.value)) : rx.min;
-    return { value, kg: s.kg };
+    return this.store.planned(p, this.rx(p));
   }
   change(p: ProfileId, field: keyof Draft, value: number): void {
     const clean = Math.max(field === 'value' ? 1 : 0, Math.round((Number(value) || 0) * 100) / 100);
@@ -141,6 +142,27 @@ export class PlayerComponent implements OnInit, OnDestroy {
     this.now.set(Date.now());
     this.forced.set(null);
     navigator.vibrate?.(35);
+    if (!this.nextSet(p)) this.celebrate({ p, rx, sets: [set] });
+  }
+  /** Cierra el ejercicio sin pasar por cada serie ni por el cronómetro. */
+  finish(p: ProfileId): void {
+    const { value, kg } = this.draft(p), rx = this.rx(p);
+    this.work.update(w => ({ ...w, [p]: undefined }));
+    this.restUntil.update(r => ({ ...r, [p]: undefined }));
+    this.forced.set(null);
+    this.celebrate({ p, rx, sets: this.store.finish(p, rx, value, kg) });
+  }
+  private celebrate(item: Finished): void { this.party.update(list => [...list, item]); }
+  /** Al cerrar la celebración se pasa a la siguiente estación, si ya no falta nadie. */
+  endParty(goOn: boolean): void {
+    this.party.update(list => list.slice(1));
+    if (goOn && !this.party().length && this.stationDone()) this.go(this.at() + 1);
+  }
+  nextLabel(p: ProfileId): string {
+    if (this.party().length > 1) return 'Seguir';
+    if (!this.stationDone()) return `Ahora ${this.store.name(p === 'mujer' ? 'hombre' : 'mujer')}`;
+    const next = this.stations()[this.at() + 1], rx = next?.[p] ?? next?.mujer ?? next?.hombre;
+    return rx ? `Seguir con ${this.store.exercise(rx.ex).name.toLowerCase()}` : 'Ver el resumen';
   }
   undo(p: ProfileId, set: number): void {
     const log = this.store.log(p, this.rx(p), set, this.store.today());
@@ -164,6 +186,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
   }
   cancelWork(p: ProfileId): void { this.work.update(w => ({ ...w, [p]: undefined })); }
   skipRest(p: ProfileId): void { this.restUntil.update(r => ({ ...r, [p]: undefined })); }
+  moreRest(p: ProfileId): void { this.restUntil.update(r => ({ ...r, [p]: (r[p] ?? Date.now()) + 30_000 })); }
   takeTurn(p: ProfileId): void { if (this.state(p) === 'waiting') this.forced.set(p); }
 
   go(index: number): void {
@@ -207,8 +230,13 @@ export class PlayerComponent implements OnInit, OnDestroy {
 
   // --- Cierre ---------------------------------------------------------------
   readonly minutes = computed(() => this.summary() ? Math.max(1, Math.round((Date.now() - this.startedAt) / 60_000)) : 0);
-  totals(p: ProfileId): { sets: number; kilos: number; cardio: number; percent: number } {
+  readonly team = computed<readonly ProfileId[]>(() => { const who = this.who(); return who === 'duo' ? PROFILES : [who]; });
+  readonly heading = computed(() => { const who = this.who(); return who === 'duo' ? 'Hecho, equipo' : `¡Bien hecho, ${this.store.name(who)}!`; });
+  farewell(p: ProfileId): string { return cheerText(this.store.voice(p), this.store.today().getDate(), this.totals(p).percent === 100); }
+  totals(p: ProfileId): { sets: number; kilos: number; cardio: number; percent: number; stars: number } {
     let sets = 0, kilos = 0, cardio = 0;
+    const marks = this.day().stations.map(s => s[p] ? this.store.stars(p, s[p]!, this.store.today()) : 0).filter(Boolean);
+    const stars = marks.length ? Math.round(marks.reduce((a, b) => a + b) / marks.length * 10) / 10 : 0;
     for (const s of this.day().stations) {
       const rx = s[p];
       if (!rx) continue;
@@ -221,6 +249,6 @@ export class PlayerComponent implements OnInit, OnDestroy {
         if (unit === 'min') cardio += log.reps;
       }
     }
-    return { sets, kilos, cardio, percent: this.store.progress(p, this.day(), this.store.today()) };
+    return { sets, kilos, cardio, stars, percent: this.store.progress(p, this.day(), this.store.today()) };
   }
 }

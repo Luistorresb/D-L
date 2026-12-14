@@ -11,5 +11,8 @@ export function rxText(rx: Rx, ex: Exercise, weight = rx.kg): string {
   return `${sets}${range}${unit}${weight && ex.step ? ` con ${kg(weight)}` : ''}`;
 }
 
+/** Etiqueta de las estaciones que se suman a la rutina original. */
+export const kindText = (s: Station): string => s.kind === 'warm' ? 'Calentamiento' : s.kind === 'plus' ? 'Refuerzo' : '';
+
 export const isShared = (s: Station): boolean => !!s.mujer && !!s.hombre && s.mujer.ex === s.hombre.ex;
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

@@ -30,6 +30,9 @@ import { IconComponent } from './icon.component';
           @if (exercise().cues.length) {
             <ol>@for (cue of exercise().cues; track cue) { <li><span class="num">{{ $index + 1 }}</span>{{ cue }}</li> }</ol>
             <p class="avoid"><b>Evita:</b> {{ exercise().avoid }}</p>
+            @if (easier(); as other) {
+              <p>¿Te incomoda? Una opción más llevadera es <button class="easier" (click)="store.detail.set(other)">{{ other.name }}</button>. Para usarla siempre, cámbiala en Semana.</p>
+            }
           }
           <dl>
             @for (p of profiles; track p) {
@@ -43,7 +46,7 @@ import { IconComponent } from './icon.component';
   styles: `
     dialog { width: min(980px, 100%); max-width: none; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain }
     dialog[open] { animation: up .45s var(--out) }
-    dialog::backdrop { background: #15131fb3 }
+    dialog::backdrop { background: #08090cbd }
     @keyframes up { from { transform: translateY(60px); opacity: 0 } }
     .stage { position: relative; min-height: 240px }
     app-media { width: 100%; aspect-ratio: 3 / 2 }
@@ -51,12 +54,13 @@ import { IconComponent } from './icon.component';
     .close:hover { background: var(--ground) !important }
     .modes { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 99px; background: var(--paper) }
     .modes button { min-height: 40px; padding: 0 14px; border-radius: 99px; font-weight: 600; font-size: .9rem }
-    .modes .on { background: var(--ink); color: #fff }
+    .modes .on { background: var(--ink); color: var(--on-ink) }
     .info { display: grid; gap: 20px; padding: 24px 22px 32px; align-content: start }
     h2 { font-size: clamp(1.7rem, 6vw, 2.5rem); margin-bottom: 8px }
     ol { display: grid; gap: 12px }
     li { display: grid; grid-template-columns: 26px 1fr; line-height: 1.4 }
     li .num { color: var(--ink-2) }
+    .easier { min-height: 32px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px }
     .avoid { padding: 12px 14px; border-radius: 12px; background: var(--ground) }
     dl { margin: 0; display: grid; gap: 8px }
     dl div { display: flex; justify-content: space-between; gap: 12px }
@@ -75,6 +79,7 @@ export class ExerciseSheetComponent implements AfterViewInit {
   readonly mode = signal<'loop' | 'start' | 'end'>('loop');
   readonly profiles = PROFILES;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  readonly easier = computed(() => { const id = this.exercise().easier; return id ? this.store.exercise(id) : null; });
   readonly video = computed(() => `https://www.youtube.com/results?search_query=${encodeURIComponent(this.exercise().name + ' técnica correcta')}`);
 
   ngAfterViewInit(): void { this.dialog().nativeElement.showModal(); }

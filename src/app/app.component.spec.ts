@@ -1,11 +1,43 @@
 import { LIBRARY } from './core/library';
 import { PROFILES, SetLog } from './core/models';
-import { defaultPlan } from './core/plan';
-import { emptyState, merge, migrate } from './core/state';
+import { ORIGINAL, RENAMED, defaultPlan } from './core/plan';
+import { ahead, emptyState, merge, migrate } from './core/state';
 
 const log = (over: Partial<SetLog>): SetLog => ({ date: '2026-12-14T15:00:00', profile: 'mujer', exercise: 'Hip thrust', set: 1, reps: 10, weight: 40, done: true, at: 1, ...over });
 
-describe('Plan recomendado', () => {
+describe('Rutinas', () => {
+  it('conserva intactas las originales, en el mismo orden', () => {
+    const name = (id: string) => LIBRARY.find(e => e.id === id)!.name;
+    defaultPlan().forEach((day, d) => {
+      for (const p of PROFILES) {
+        const main = day.stations.filter(s => !s.kind && s[p]).map(s => s[p]!);
+        const before = ORIGINAL.exercises[ORIGINAL.plans[d][p]] ?? [];
+        expect(main.map(x => [name(x.ex), x.sets, x.kg, x.rest] as unknown)).toEqual(before.map(x => [RENAMED[x.name] ?? x.name, x.sets, parseFloat(x.weight), x.rest]));
+      }
+    });
+  });
+
+  it('no repite un ejercicio el mismo día para la misma persona', () => {
+    for (const day of defaultPlan()) for (const p of PROFILES) {
+      const ids = day.stations.flatMap(s => s[p] ? [s[p]!.ex] : []);
+      expect(new Set(ids).size).withContext(day.title).toBe(ids.length);
+    }
+  });
+
+  it('recupera las rutinas que ya tenían guardadas, también en un celular nuevo', () => {
+    const legacy = { plans: ORIGINAL.plans.map((x, i) => i ? x : { mujer: 'Espalda y bíceps', hombre: 'Descanso' }), exercises: ORIGINAL.exercises };
+    const remote = migrate({ ...emptyState(), days: [{ title: 'x', focus: { mujer: '', hombre: '' }, stations: [] }], daysAt: 9, legacy });
+    const monday = merge(emptyState(), remote).days[0];
+    expect(monday.title).toBe('Espalda y bíceps');
+    expect(monday.stations.every(s => !s.hombre)).toBeTrue();
+  });
+
+  it('respeta los cambios hechos en la semana', () => {
+    const days = defaultPlan(); days[0].stations.pop();
+    const state = migrate({ ...emptyState(), days, daysAt: 9 });
+    expect(merge(emptyState(), state).days[0].stations.length).toBe(days[0].stations.length);
+  });
+
   it('solo usa ejercicios que existen en la biblioteca', () => {
     const ids = new Set(LIBRARY.map(e => e.id));
     for (const day of defaultPlan()) for (const s of day.stations) for (const p of PROFILES) if (s[p]) expect(ids.has(s[p]!.ex)).withContext(s[p]!.ex).toBeTrue();
@@ -17,6 +49,20 @@ describe('Datos', () => {
     const a = { ...emptyState(), sessions: [log({ set: 1 })] };
     const b = { ...emptyState(), sessions: [log({ profile: 'hombre', set: 1 })] };
     expect(merge(a, b).sessions.length).toBe(2);
+  });
+
+  it('une las estrellas y deja la calificación más reciente', () => {
+    const mark = { day: '2026-12-14', profile: 'hombre' as const, exercise: 'Hip thrust', stars: 2, at: 1 };
+    const merged = merge({ ...emptyState(), marks: [mark] }, migrate({ ...emptyState(), marks: [{ ...mark, stars: 5, at: 2 }] }));
+    expect(merged.marks.map(m => m.stars)).toEqual([5]);
+  });
+
+  it('sabe cuándo falta guardar algo en la nube', () => {
+    const cloud = { ...emptyState(), sessions: [log({ at: 2 })] };
+    expect(ahead(emptyState(), cloud)).toBeFalse();
+    expect(ahead(merge(emptyState(), cloud), cloud)).toBeFalse();
+    expect(ahead({ ...emptyState(), sessions: [log({ done: false, at: 3 })] }, cloud)).toBeTrue();
+    expect(ahead({ ...emptyState(), marks: [{ day: '2026-12-14', profile: 'mujer', exercise: 'Hip thrust', stars: 4, at: 1 }] }, cloud)).toBeTrue();
   });
 
   it('respeta la corrección más reciente de una misma serie', () => {

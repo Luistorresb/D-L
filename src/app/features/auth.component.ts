@@ -32,7 +32,7 @@ import { ExerciseMediaComponent } from '../ui/exercise-media.component';
     h1 { font-size: clamp(2.1rem, 8vw, 3rem); margin-bottom: 10px }
     form { display: grid; gap: 16px; margin: 24px 0 12px }
     .show { display: flex; align-items: center; gap: 10px; min-height: 32px } .show input { width: 20px; height: 20px; accent-color: var(--ink) }
-    .message { padding: 12px 14px; border-radius: 12px; background: #ffe5df }
+    .message { padding: 12px 14px; border-radius: 12px; background: #3a2230 }
     .switch { min-height: 44px; width: 100%; font-weight: 600; text-decoration: underline; text-underline-offset: 4px }
     @media (min-width: 800px) {
       :host { grid-template-rows: 1fr; place-items: stretch }

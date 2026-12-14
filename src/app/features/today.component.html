@@ -12,6 +12,7 @@
         </button>
       }
     </div>
+    <p class="hello"><b>Hola, {{ hello().name }}.</b> {{ hello().text }}</p>
     <div class="title">
       <h1 class="display">{{ day().title }}</h1>
       @if (store.streak() > 0) {
@@ -51,7 +52,7 @@
       <div class="route-head">
         <div>
           <h2 class="display h2">El recorrido</h2>
-          <p class="muted">{{ day().stations.length }} estaciones, {{ shared() }} por turnos en el mismo equipo. Toca una foto para ver la técnica.</p>
+          <p class="muted">{{ day().stations.length }} estaciones, {{ shared() }} por turnos en el mismo equipo. Empiecen suave y, si un día están cansados, sáltense el refuerzo del final.</p>
         </div>
         <button class="btn ghost" (click)="edit.emit()">Cambiar plan</button>
       </div>
@@ -64,11 +65,16 @@
                 <button class="shot" (click)="store.detail.set(store.exercise(station.mujer!.ex))" [attr.aria-label]="'Ver técnica de ' + store.exercise(station.mujer!.ex).name"><app-media [exercise]="store.exercise(station.mujer!.ex)" /></button>
                 <div class="body">
                   <h3>{{ store.exercise(station.mujer!.ex).name }}</h3>
-                  <p class="muted">Por turnos</p>
+                  <p class="muted">{{ kindText(station) ? kindText(station) + ', por turnos' : 'Por turnos' }}</p>
                   <div class="both">
                     @for (p of profiles; track p) {
                       <div class="rx" [attr.data-p]="p"><i class="dot"></i><span>{{ store.name(p) }}</span><b>{{ text(p, station[p]!) }}</b>
                         @if (raised(p, station[p]!); as r) { <small>Hoy sube {{ r }} kg</small> }
+                        @if (isToday()) {
+                          <button class="mark" [class.on]="isDone(p, station[p]!)" (click)="finish(p, station[p]!)" [attr.aria-label]="markLabel(p, station[p]!)">
+                            <app-icon name="check" />{{ markText(p, station[p]!) }}
+                          </button>
+                        }
                       </div>
                     }
                   </div>
@@ -81,9 +87,14 @@
                     <button class="shot" (click)="store.detail.set(store.exercise(rx.ex))" [attr.aria-label]="'Ver técnica de ' + store.exercise(rx.ex).name"><app-media [exercise]="store.exercise(rx.ex)" /></button>
                     <div class="body">
                       <h3>{{ store.exercise(rx.ex).name }}</h3>
-                      <p class="muted">{{ station.mujer && station.hombre ? 'Al mismo tiempo' : 'En solitario' }}</p>
+                      <p class="muted">{{ kindText(station) ? kindText(station) + ', ' : '' }}{{ station.mujer && station.hombre ? (kindText(station) ? 'al mismo tiempo' : 'Al mismo tiempo') : (kindText(station) ? 'en solitario' : 'En solitario') }}</p>
                       <div class="rx"><i class="dot"></i><span>{{ store.name(p) }}</span><b>{{ text(p, rx) }}</b>
                         @if (raised(p, rx); as r) { <small>Hoy sube {{ r }} kg</small> }
+                        @if (isToday()) {
+                          <button class="mark" [class.on]="isDone(p, rx)" (click)="finish(p, rx)" [attr.aria-label]="markLabel(p, rx)">
+                            <app-icon name="check" />{{ markText(p, rx) }}
+                          </button>
+                        }
                       </div>
                     </div>
                   </div>
@@ -104,4 +115,5 @@
       </div>
     </section>
   }
+  @if (finishedItem(); as item) { <app-celebration [item]="item" [day]="day()" (closed)="finishedItem.set(null)" /> }
 </main>

@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
-import { isShared, rxText } from '../core/format';
+import { STARS, helloText } from '../core/cheers';
+import { isShared, kindText, rxText } from '../core/format';
 import { GymStore } from '../core/gym-store';
 import { Exercise, PROFILES, ProfileId, Rx } from '../core/models';
 import { WEEKDAYS } from '../core/plan';
+import { CelebrationComponent, Finished } from '../ui/celebration.component';
 import { ExerciseMediaComponent } from '../ui/exercise-media.component';
 import { IconComponent } from '../ui/icon.component';
 
 @Component({
-  selector: 'app-today', standalone: true, imports: [ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-today', standalone: true, imports: [CelebrationComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.component.html', styleUrl: './today.component.scss'
 })
 export class TodayComponent {
@@ -18,6 +20,7 @@ export class TodayComponent {
   readonly profiles = PROFILES;
   readonly weekdays = WEEKDAYS;
   readonly isShared = isShared;
+  readonly kindText = kindText;
 
   readonly picked = signal<number | null>(null);
   readonly index = computed(() => this.picked() ?? this.store.todayIndex());
@@ -38,6 +41,30 @@ export class TodayComponent {
     }
     return null;
   });
+
+  readonly hello = computed(() => {
+    const me = this.store.me();
+    if (me === 'mujer' || me === 'hombre') return { name: this.store.name(me), text: helloText(this.store.voice(me), this.store.today().getDate()) };
+    return { name: `${this.store.name('mujer')} y ${this.store.name('hombre')}`, text: 'Juntos llegan más lejos. Vamos con toda.' };
+  });
+  /** Ejercicio recién terminado, con su celebración abierta. */
+  readonly finishedItem = signal<Finished | null>(null);
+
+  /** Marca el ejercicio como hecho sin cronómetro. Si ya lo estaba, reabre las estrellas. */
+  finish(p: ProfileId, rx: Rx): void {
+    const { value, kg } = this.store.planned(p, rx), sets = this.store.finish(p, rx, value, kg);
+    this.finishedItem.set({ p, rx, sets: sets.length ? sets : Array.from({ length: rx.sets }, (_, i) => i + 1) });
+  }
+  isDone(p: ProfileId, rx: Rx): boolean { return this.store.doneSets(p, rx, this.date()) === rx.sets; }
+  stars(p: ProfileId, rx: Rx): number { return this.store.stars(p, rx, this.date()); }
+  markLabel(p: ProfileId, rx: Rx): string {
+    const stars = this.stars(p, rx), what = `${this.store.exercise(rx.ex).name}, ${this.store.name(p)}`;
+    return !this.isDone(p, rx) ? `Marcar como hecho ${what}` : stars ? `${what}: ${STARS[stars - 1]}. Cambiar calificación` : `Calificar ${what}`;
+  }
+  markText(p: ProfileId, rx: Rx): string {
+    const stars = this.stars(p, rx);
+    return !this.isDone(p, rx) ? 'Marcar hecho' : stars ? '★'.repeat(stars) : 'Hecho';
+  }
 
   pick(i: number): void { this.picked.set(i); this.open.set(null); this.focus.set({ mujer: 0, hombre: 0 }); }
   toggle(p: ProfileId): void { this.open.update(o => o === p ? null : p); }

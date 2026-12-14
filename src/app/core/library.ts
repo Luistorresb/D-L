@@ -5,11 +5,18 @@ const ex = (id: string, name: string, muscle: string, equipment: string, step: n
 
 export const MUSCLES = ['Glúteos', 'Cuádriceps', 'Femorales', 'Pantorrillas', 'Espalda', 'Pecho', 'Hombros', 'Brazos', 'Abdomen', 'Cardio'];
 
+/** Alternativa más cómoda de cada ejercicio. */
+const EASIER: Record<string, string> = {
+  sentadilla: 'prensa', prensa: 'extension-pierna', 'hip-thrust': 'jalon-cadera', bulgara: 'goblet', zancadas: 'goblet', rumano: 'jalon-cadera', patada: 'patada-suelo',
+  'press-banca': 'flexiones', 'remo-barra': 'remo-sentado', plancha: 'crunch-inverso', 'elevacion-piernas': 'crunch-inverso', escaladora: 'eliptica', caminadora: 'bicicleta', eliptica: 'bicicleta'
+};
+
 /** Cada ejercicio tiene dos fotos en public/exercises: `<id>-0.webp` (inicio) y `<id>-1.webp` (final). */
 export const LIBRARY: Exercise[] = [
   ex('hip-thrust', 'Hip thrust', 'Glúteos', 'Barra y banco', 5, ['Apoya la espalda alta en el banco y los pies al ancho de la cadera.', 'Sube empujando con los talones hasta alinear rodilla, cadera y hombro.', 'Aprieta el glúteo un segundo arriba y baja controlando.'], 'Arquear la espalda baja para subir más.'),
   ex('abduccion', 'Abducción de cadera', 'Glúteos', 'Máquina', 2.5, ['Siéntate con la espalda apoyada y las rodillas contra las almohadillas.', 'Abre las piernas despacio hasta el máximo cómodo.', 'Aguanta un segundo abierto y vuelve sin soltar el peso.'], 'Usar impulso y dejar que el peso choque al volver.'),
-  ex('patada', 'Patada de glúteo', 'Glúteos', 'Colchoneta', 0, ['En cuatro apoyos, manos bajo los hombros.', 'Lleva el talón hacia el techo con la rodilla casi recta.', 'Termina una pierna y cambia a la otra.'], 'Girar la cadera para subir más la pierna.'),
+  ex('patada', 'Patada de glúteo', 'Glúteos', 'Polea baja con tobillera', 1, ['Sujétate del soporte e inclina un poco el tronco.', 'Lleva la pierna atrás apretando el glúteo, sin prisa.', 'Vuelve frenando el peso. Completa una pierna y cambia.'], 'Arquear la espalda para subir más la pierna.'),
+  ex('patada-suelo', 'Patada en colchoneta', 'Glúteos', 'Colchoneta', 0, ['En cuatro apoyos, manos bajo los hombros.', 'Lleva el talón hacia el techo con la rodilla casi recta.', 'Termina una pierna y cambia a la otra.'], 'Girar la cadera para subir más la pierna.'),
   ex('puente', 'Puente a una pierna', 'Glúteos', 'Colchoneta', 0, ['Boca arriba, un pie apoyado y la otra pierna en alto.', 'Sube la cadera empujando con el talón apoyado.', 'Haz todas las repeticiones de un lado y cambia.'], 'Dejar caer un lado de la cadera.'),
   ex('jalon-cadera', 'Jalón de cadera en polea', 'Glúteos', 'Polea baja', 2.5, ['De espaldas a la polea, toma la cuerda entre las piernas.', 'Lleva la cadera atrás con la espalda recta.', 'Extiende la cadera apretando el glúteo.'], 'Tirar de la cuerda con los brazos.'),
   ex('sumo', 'Sentadilla sumo', 'Glúteos', 'Mancuerna', 2, ['Pies más abiertos que los hombros y puntas hacia afuera.', 'Baja recto con el pecho arriba.', 'Empuja el piso y aprieta el glúteo al subir.'], 'Dejar que las rodillas se cierren hacia adentro.'),
@@ -18,7 +25,7 @@ export const LIBRARY: Exercise[] = [
   ex('goblet', 'Sentadilla goblet', 'Cuádriceps', 'Pesa rusa o mancuerna', 2, ['Sostén el peso pegado al pecho.', 'Baja entre las piernas con la espalda recta.', 'Sube sin bloquear las rodillas de golpe.'], 'Inclinar el tronco hacia adelante.'),
   ex('prensa', 'Prensa inclinada', 'Cuádriceps', 'Máquina', 5, ['Espalda y cadera pegadas al respaldo.', 'Baja hasta unos 90° en las rodillas.', 'Empuja sin bloquear las rodillas. Pies más altos: más glúteo.'], 'Despegar la cadera del asiento al bajar.'),
   ex('extension-pierna', 'Extensión de piernas', 'Cuádriceps', 'Máquina', 2.5, ['Alinea la rodilla con el eje de la máquina.', 'Extiende hasta arriba y aguanta un segundo.', 'Baja en tres segundos.'], 'Levantar la cadera del asiento.'),
-  ex('bulgara', 'Sentadilla dividida', 'Cuádriceps', 'Mancuernas', 2, ['Un pie adelante y el otro atrás, al ancho de la cadera.', 'Baja recto hasta acercar la rodilla de atrás al piso.', 'Completa un lado y cambia. Con el pie de atrás en un banco es la búlgara.'], 'Poner los pies en la misma línea y perder el equilibrio.'),
+  ex('bulgara', 'Sentadilla búlgara', 'Cuádriceps', 'Mancuernas y banco', 2, ['Apoya el empeine del pie de atrás en un banco.', 'Baja recto hasta acercar la rodilla de atrás al piso.', 'Completa un lado y cambia. Sin banco, con el pie en el piso, es más fácil.'], 'Poner los pies en la misma línea y perder el equilibrio.'),
   ex('zancadas', 'Zancadas con mancuernas', 'Cuádriceps', 'Mancuernas', 2, ['Da un paso largo con el pecho arriba.', 'Baja hasta que ambas rodillas queden cerca de 90°.', 'Empuja con el talón de adelante para volver.'], 'Dar el paso muy corto y cargar la rodilla.'),
   ex('rumano', 'Peso muerto rumano', 'Femorales', 'Barra', 2.5, ['Rodillas apenas flexionadas y barra pegada a las piernas.', 'Lleva la cadera atrás hasta sentir el estiramiento.', 'Sube empujando la cadera hacia adelante.'], 'Redondear la espalda o convertirlo en sentadilla.'),
   ex('curl-femoral', 'Curl femoral', 'Femorales', 'Máquina', 2.5, ['Boca abajo, con el rodillo justo sobre los talones.', 'Lleva los talones hacia el glúteo.', 'Baja lento hasta casi estirar.'], 'Despegar la cadera del banco.'),
@@ -46,4 +53,4 @@ export const LIBRARY: Exercise[] = [
   ex('remo-maquina', 'Remo en máquina', 'Cardio', 'Ergómetro', 0, ['Empuja primero con las piernas.', 'Luego inclina el tronco y tira al abdomen.', 'Vuelve en orden inverso.'], 'Tirar solo con los brazos.', 'min'),
   ex('escaladora', 'Escaladora', 'Cardio', 'Máquina', 0, ['Apoya el pie completo en cada escalón.', 'Empuja con el talón para activar el glúteo.', 'Mantén la espalda recta.'], 'Apoyar el peso en las manos.', 'min'),
   ex('eliptica', 'Elíptica', 'Cardio', 'Máquina', 0, ['Espalda recta y mirada al frente.', 'Empuja y tira también con los brazos.', 'Sube la resistencia antes que la velocidad.'], 'Encorvarte sobre la máquina.', 'min')
-];
+].map(e => ({ ...e, easier: EASIER[e.id] }));

@@ -13,7 +13,7 @@ import { Exercise } from '../core/models';
     }`,
   host: { '[class.loop]': 'mode() === "loop"', '[class.show-end]': 'mode() === "end"', '[class.cardio]': 'exercise().unit === "min"' },
   styles: `
-    :host { position: relative; display: block; overflow: hidden; background: #cfcfda; isolation: isolate }
+    :host { position: relative; display: block; overflow: hidden; background: #1b1e23; isolation: isolate }
     img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08) brightness(1.08) }
     .end { opacity: 0 }
     :host(.show-end) .end { opacity: 1 }

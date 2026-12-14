@@ -4,6 +4,8 @@
   <app-auth />
 } @else if (store.needsSetup()) {
   <app-team [setup]="true" />
+} @else if (!store.me()) {
+  <app-who />
 } @else {
   <header class="bar">
     <button class="logo display" (click)="go('today')" aria-label="D&L, ir a hoy"><i></i><i></i><span>D&amp;L</span></button>
@@ -14,6 +16,12 @@
         </button>
       }
     </nav>
+    @if (store.me(); as me) {
+      <button class="me" (click)="store.setMe(null)" [attr.aria-label]="(me === 'duo' ? 'Entrenan los dos' : 'Entrenas como ' + store.name(me)) + ', cambiar'">
+        @if (me === 'duo') { <i class="dot" data-p="mujer"></i><i class="dot" data-p="hombre"></i>Los dos } @else { <i class="dot" [attr.data-p]="me"></i>{{ store.name(me) }} }
+        <app-icon name="swap" />
+      </button>
+    }
     @if (store.offline()) { <span class="offline">Sin conexión</span> }
   </header>
 

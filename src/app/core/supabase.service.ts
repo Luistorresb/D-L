@@ -28,14 +28,27 @@ export class SupabaseService {
     return data.session?.user ?? null;
   }
 
-  async loadState(userId: string): Promise<unknown> {
-    const { data, error } = await this.client.from('gymduo_state').select('payload').eq('user_id', userId).maybeSingle();
+  /** Lo guardado en la nube y su marca de versión. */
+  async loadState(userId: string): Promise<{ payload: unknown; stamp: string } | null> {
+    const { data, error } = await this.client.from('gymduo_state').select('payload, updated_at').eq('user_id', userId).maybeSingle();
     if (error) throw error;
-    return data?.payload ?? null;
+    return data && { payload: data['payload'], stamp: data['updated_at'] };
   }
 
-  async saveState(userId: string, payload: AppState): Promise<void> {
-    const { error } = await this.client.from('gymduo_state').upsert({ user_id: userId, payload, updated_at: new Date().toISOString() });
+  /** Solo la marca: sirve para saber si el otro celular guardó algo, sin bajar todo. */
+  async stateStamp(userId: string): Promise<string | null> {
+    const { data, error } = await this.client.from('gymduo_state').select('updated_at').eq('user_id', userId).maybeSingle();
     if (error) throw error;
+    return data?.['updated_at'] ?? null;
+  }
+
+  /** Guarda solo si nadie cambió la nube desde `seen`. Devuelve la marca nueva, o null si hay que volver a leer. */
+  async saveState(userId: string, payload: AppState, seen: string | null): Promise<string | null> {
+    const row = { payload, updated_at: new Date().toISOString() }, table = this.client.from('gymduo_state');
+    const { data, error } = seen
+      ? await table.update(row).eq('user_id', userId).eq('updated_at', seen).select('updated_at')
+      : await table.upsert({ user_id: userId, ...row }).select('updated_at');
+    if (error) throw error;
+    return data?.[0]?.['updated_at'] ?? null;
   }
 }

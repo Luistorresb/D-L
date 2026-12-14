@@ -2,23 +2,27 @@
 .top { display: grid; gap: 24px; }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .week button { display: grid; justify-items: center; gap: 4px; padding: 10px 0 11px; border-radius: 18px; font-size: .82rem; font-weight: 600; color: var(--ink-2); transition: background .25s, color .25s; }
-.week button:hover { background: #ffffff99; }
-.week button.on { background: var(--ink); color: #fff; }
+.week button:hover { background: #ffffff14; }
+.week button.on { background: var(--ink); color: var(--on-ink); }
 .week b { font-size: 1.25rem; color: var(--ink); }
-.week .on b { color: #fff; }
+.week .on b { color: var(--on-ink); }
 .week .rest:not(.on) b { color: var(--ink-2); font-weight: 400; }
 .marks { display: flex; gap: 3px; height: 8px; }
 .marks i { width: 8px; height: 8px; border-radius: 50%; transform: scale(0); transition: transform .4s var(--out); background: var(--c); }
 .marks i.done { transform: none; }
-.on .marks i[data-p='hombre'] { background: #8c9cff; }
+.on .marks i[data-p='mujer'] { background: #c2477f; }
+.on .marks i[data-p='hombre'] { background: #2f74b8; }
 
+.hello { max-width: 60ch; color: var(--ink-2); }
+.hello b { color: var(--ink); }
 .title { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; }
 h1 { font-size: clamp(2.5rem, 10vw, 6rem); }
 .streak { display: flex; align-items: baseline; gap: 8px; min-height: 44px; font-weight: 600; }
 .streak b { font-size: 1.9rem; }
 
 /* Panel doble: cada mitad es una persona y crece al tocarla */
-.duo { display: flex; flex-direction: column; height: 540px; border-radius: 28px; }
+.duo { display: flex; flex-direction: column; height: 540px; border-radius: 28px; transition: height .6s var(--out); }
+.duo:has(.open) { height: 680px; }
 .half { position: relative; flex: 1 1 0; min-height: 0; color: var(--on); transition: flex-grow .6s var(--out); }
 .half.open { flex-grow: 2.6; }
 .half[data-p='mujer'] { z-index: 2; --r: 28px 28px 0 0; }
@@ -40,7 +44,7 @@ h1 { font-size: clamp(2.5rem, 10vw, 6rem); }
 .inner button:hover { padding-left: 10px; }
 .meter { position: absolute; left: 22px; right: 22px; bottom: 14px; height: 5px; border-radius: 5px; background: color-mix(in srgb, var(--on) 25%, transparent); pointer-events: none; }
 .meter i { display: block; height: 100%; border-radius: 5px; background: var(--on); transition: width .6s var(--out); }
-.start { position: absolute; right: 22px; bottom: -54px; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 4px; width: 108px; height: 108px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; transition: transform .4s var(--out); }
+.start { position: absolute; right: 22px; bottom: -54px; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 4px; width: 108px; height: 108px; border-radius: 50%; background: var(--ground); color: var(--ink); font-weight: 700; transition: transform .4s var(--out); }
 .start app-icon { font-size: 1.5rem; }
 .start:hover { transform: scale(1.09); }
 .start:active { transform: scale(.95); }
@@ -67,6 +71,11 @@ h3 { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
 .rx { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; font-size: .95rem; line-height: 1.35; }
 .rx b, .rx small { grid-column: 2; }
 .rx b { font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mark { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 8px; padding: 0 15px 0 12px; border-radius: 99px; font-weight: 650; font-size: .9rem; box-shadow: inset 0 0 0 1.5px var(--line); transition: background .25s, color .25s, transform .25s var(--out); }
+.mark:hover { box-shadow: inset 0 0 0 1.5px var(--c); }
+.mark:active { transform: scale(.95); }
+.mark.on { background: var(--c); color: var(--on); box-shadow: none; }
+.mark app-icon { font-size: .85rem; }
 .rx small { font-size: .88rem; color: var(--ink-2); }
 
 .rest-day { display: grid; gap: 28px; padding: 32px 24px; border-radius: 28px; background: var(--paper); align-items: center; }
@@ -74,13 +83,14 @@ h3 { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
 .rest-day p { margin: 14px 0 22px; max-width: 46ch; }
 .rest-day .btn { white-space: normal; padding-block: 12px; text-align: left; }
 .circles { display: flex; justify-content: center; }
-.circles i { width: min(44vw, 240px); aspect-ratio: 1; border-radius: 50%; background: var(--ella); mix-blend-mode: multiply; animation: breathe 5s ease-in-out infinite alternate; }
+.circles i { width: min(44vw, 240px); aspect-ratio: 1; border-radius: 50%; background: var(--ella); mix-blend-mode: screen; animation: breathe 5s ease-in-out infinite alternate; }
 .circles i + i { margin-left: -14%; background: var(--el); animation-delay: -2.5s; }
 @keyframes breathe { to { transform: scale(.9); } }
 
 @media (min-width: 900px) {
   .week { max-width: 640px; }
   .duo { flex-direction: row; height: min(540px, 68vh); }
+  .duo:has(.open) { height: 560px; }
   .half.open { flex-grow: 1.9; }
   .half[data-p='mujer'] { --r: 28px 0 0 28px; }
   .half[data-p='hombre'] { --r: 0 28px 28px 0; }

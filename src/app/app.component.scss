@@ -1,5 +1,5 @@
 .splash { min-height: 100dvh; display: grid; place-content: center; grid-auto-flow: column; }
-.splash i { width: 64px; height: 64px; border-radius: 50%; background: var(--ella); mix-blend-mode: multiply; animation: meet 1.1s ease-in-out infinite alternate; }
+.splash i { width: 64px; height: 64px; border-radius: 50%; background: var(--ella); mix-blend-mode: screen; animation: meet 1.1s ease-in-out infinite alternate; }
 .splash i + i { background: var(--el); animation-name: meet-2; }
 @keyframes meet { to { transform: translateX(20px); } }
 @keyframes meet-2 { to { transform: translateX(-20px); } }
@@ -7,12 +7,14 @@
 .bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 14px 20px 0; pointer-events: none; }
 .bar > * { pointer-events: auto; }
 .logo { position: relative; display: flex; align-items: center; min-height: 44px; font-size: 1.15rem; }
-.logo i { width: 26px; height: 26px; border-radius: 50%; background: var(--ella); mix-blend-mode: multiply; transition: transform .4s var(--out); }
+.logo i { width: 26px; height: 26px; border-radius: 50%; background: var(--ella); mix-blend-mode: screen; transition: transform .4s var(--out); }
 .logo i + i { margin-left: -9px; background: var(--el); }
 .logo:hover i { transform: translateX(4px); }
 .logo:hover i + i { transform: translateX(-4px); }
 .logo span { margin-left: 10px; }
-.offline { padding: 6px 12px; border-radius: 99px; background: var(--ink); color: #fff; font-size: .85rem; font-weight: 600; }
+.me { display: flex; align-items: center; gap: 7px; min-height: 44px; max-width: 200px; padding: 0 14px; border-radius: 99px; background: var(--paper); font-weight: 650; }
+.me app-icon { margin-left: 3px; font-size: .85rem; color: var(--ink-2); }
+.offline { padding: 6px 12px; border-radius: 99px; background: var(--ink); color: var(--on-ink); font-size: .85rem; font-weight: 600; }
 
 nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
 nav button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; border-radius: 16px; color: var(--ink-2); font-size: .75rem; font-weight: 600; transition: color .2s, background .25s; }
@@ -20,15 +22,15 @@ nav button.on { color: var(--ink); background: var(--ground); }
 nav app-icon { font-size: 1.05rem; transition: transform .35s var(--out); }
 nav button.on app-icon { transform: scale(1.12); }
 
-.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 22px); z-index: 60; width: max-content; max-width: calc(100vw - 40px); padding: 13px 20px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: transform .4s var(--out), opacity .2s, visibility .2s; }
+.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 22px); z-index: 60; width: max-content; max-width: calc(100vw - 40px); padding: 13px 20px; border-radius: 16px; background: var(--ink); color: var(--on-ink); font-weight: 600; transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: transform .4s var(--out), opacity .2s, visibility .2s; }
 .toast.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 @media (max-width: 899px) { .bar { position: static; } nav { z-index: 20; } }
 @media (min-width: 900px) {
   .bar { padding: 18px 40px 0; }
-  nav { position: static; display: flex; gap: 2px; padding: 5px; border: 0; border-radius: 99px; background: var(--paper); box-shadow: 0 6px 24px #15131f14; }
+  nav { position: static; display: flex; gap: 2px; padding: 5px; border: 0; border-radius: 99px; background: var(--paper); box-shadow: 0 6px 24px #0006; }
   nav button { grid-auto-flow: column; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: .95rem; }
   nav button:hover { color: var(--ink); }
-  nav button.on { background: var(--ink); color: #fff; }
+  nav button.on { background: var(--ink); color: var(--on-ink); }
   .toast { bottom: 32px; }
 }

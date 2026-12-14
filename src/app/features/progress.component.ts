@@ -17,7 +17,7 @@ export class ProgressComponent {
   readonly train = output();
   readonly profiles = PROFILES;
   readonly num = num;
-  readonly who = signal<ProfileId>('mujer');
+  readonly who = signal<ProfileId>(this.store.me() === 'hombre' ? 'hombre' : 'mujer');
   readonly metric = signal<BodyMetric>('kg');
   readonly hover = signal<Point | null>(null);
   readonly shown = signal(6);

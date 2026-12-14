@@ -3,21 +3,22 @@
 
 /* Dos personas, dos colores. Cada uno es dueño del suyo en toda la app. */
 :root {
-  --ella: #fa4b30;
-  --el: #2a45f0;
-  --ground: #ecedf3;
-  --paper: #ffffff;
-  --ink: #15131f;
-  --ink-2: #5a576a;
-  --line: #d6d6e1;
+  --ella: #ec8db9;
+  --el: #86b9ee;
+  --ground: #0d0f12;
+  --paper: #14171c;
+  --ink: #f0f1f3;
+  --on-ink: #0d0f12;
+  --ink-2: #969aa3;
+  --line: #34373e;
   --display: 'Anybody Variable', 'Arial Black', sans-serif;
   --body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
   --out: cubic-bezier(.2, .9, .25, 1);
   --nav-h: 72px;
-  color-scheme: light;
+  color-scheme: dark;
 }
-[data-p='mujer'] { --c: var(--ella); --on: #15131f; --soft: #ffe5df; }
-[data-p='hombre'] { --c: var(--el); --on: #ffffff; --soft: #e1e6ff; }
+[data-p='mujer'] { --c: var(--ella); --on: #19131a; --soft: #29202a; }
+[data-p='hombre'] { --c: var(--el); --on: #0f1720; --soft: #1d2935; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--ground); -webkit-text-size-adjust: 100%; }
@@ -32,7 +33,7 @@ img { display: block; max-width: 100%; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
 input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; margin: 0; }
-::selection { background: #ffd2c8; }
+::selection { background: #d985ad55; }
 
 .display { font-family: var(--display); font-weight: 800; font-stretch: 118%; line-height: .92; letter-spacing: -.025em; text-wrap: balance; }
 .num { font-family: var(--display); font-weight: 700; font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
@@ -45,13 +46,13 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 .page-head p { max-width: 52ch; margin-top: 12px; color: var(--ink-2); }
 .h2 { font-size: clamp(1.35rem, 3.4vw, 1.9rem); line-height: 1; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 650; white-space: nowrap; transition: transform .25s var(--out), background .2s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 650; white-space: nowrap; transition: transform .25s var(--out), background .2s; }
 .btn:hover:not(:disabled) { transform: scale(1.03); }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 .btn.ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .icon-btn { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; transition: background .2s; }
-.icon-btn:hover:not(:disabled) { background: #15131f14; }
+.icon-btn:hover:not(:disabled) { background: #ffffff1a; }
 
 .field { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
 .field input, .field select { width: 100%; height: 50px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); font-weight: 500; font-size: 1rem; }
@@ -60,12 +61,12 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 /* Selector ella / él */
 .who { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--paper); }
 .who button { min-height: 42px; padding: 0 18px; border-radius: 999px; font-weight: 650; transition: background .25s, color .25s; }
-.who button.on { background: var(--c, var(--ink)); color: var(--on, #fff); }
+.who button.on { background: var(--c, var(--ink)); color: var(--on, var(--on-ink)); }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 3px 20px; }
 .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; min-height: 42px; padding: 0 16px; border-radius: 999px; background: var(--paper); font-weight: 600; transition: background .2s, color .2s; }
-.chips button.on { background: var(--ink); color: #fff; }
+.chips button.on { background: var(--ink); color: var(--on-ink); }
 
 .dot { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
 
