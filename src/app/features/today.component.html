@@ -48,6 +48,13 @@
       }
     </section>
 
+    @if (store.tripInfo().active) {
+      <button class="postcard" (click)="trip.emit()">
+        <app-sea [compact]="true" [names]="[store.name('mujer'), store.name('hombre')]" [near]="store.closeness()" />
+        <span class="words"><b class="display">San Andrés</b>{{ store.tripInfo().text }}</span>
+      </button>
+    }
+
     <section class="route">
       <div class="route-head">
         <div>
@@ -106,6 +113,12 @@
       </ol>
     </section>
   } @else {
+    @if (store.tripInfo().active) {
+      <button class="postcard" (click)="trip.emit()">
+        <app-sea [compact]="true" [names]="[store.name('mujer'), store.name('hombre')]" [near]="store.closeness()" />
+        <span class="words"><b class="display">San Andrés</b>{{ store.tripInfo().text }}</span>
+      </button>
+    }
     <section class="rest-day">
       <div class="circles" aria-hidden="true"><i></i><i></i></div>
       <div>

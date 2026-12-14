@@ -26,13 +26,14 @@
   </header>
 
   @switch (page()) {
-    @case ('today') { <app-today (train)="train($event)" (edit)="go('week')" (progress)="go('progress')" /> }
+    @case ('today') { <app-today (train)="train($event)" (edit)="go('week')" (progress)="go('progress')" (trip)="trip.set(true)" /> }
     @case ('week') { <app-week /> }
     @case ('library') { <app-library /> }
     @case ('progress') { <app-progress (train)="go('today')" /> }
     @case ('team') { <app-team /> }
   }
 
+  @if (trip()) { <app-trip (closed)="closeTrip($event)" /> }
   @if (training() !== null) { <app-player [dayIndex]="training()!" (closed)="stopTraining()" /> }
 }
 

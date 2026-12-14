@@ -7,9 +7,10 @@ import { WEEKDAYS } from '../core/plan';
 import { CelebrationComponent, Finished } from '../ui/celebration.component';
 import { ExerciseMediaComponent } from '../ui/exercise-media.component';
 import { IconComponent } from '../ui/icon.component';
+import { SeaComponent } from '../ui/sea.component';
 
 @Component({
-  selector: 'app-today', standalone: true, imports: [CelebrationComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-today', standalone: true, imports: [CelebrationComponent, SeaComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.component.html', styleUrl: './today.component.scss'
 })
 export class TodayComponent {
@@ -17,6 +18,7 @@ export class TodayComponent {
   readonly train = output<number>();
   readonly edit = output();
   readonly progress = output();
+  readonly trip = output();
   readonly profiles = PROFILES;
   readonly weekdays = WEEKDAYS;
   readonly isShared = isShared;

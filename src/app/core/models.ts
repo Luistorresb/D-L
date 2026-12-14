@@ -49,6 +49,8 @@ export interface AppState {
   custom: Exercise[]; customAt: number;
   body: BodyLog[];
   marks: Mark[];
+  /** Fecha del viaje (AAAA-MM-DD), vacía hasta que la pongan. */
+  trip: { date: string }; tripAt: number;
   /** Plan de la primera versión, guardado por si se quiere consultar. */
   legacy?: unknown;
 }

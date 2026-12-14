@@ -1,6 +1,7 @@
 import { LIBRARY } from './core/library';
 import { PROFILES, SetLog } from './core/models';
 import { ORIGINAL, RENAMED, defaultPlan } from './core/plan';
+import { tripInfo } from './core/trip';
 import { ahead, emptyState, merge, migrate } from './core/state';
 
 const log = (over: Partial<SetLog>): SetLog => ({ date: '2026-12-14T15:00:00', profile: 'mujer', exercise: 'Hip thrust', set: 1, reps: 10, weight: 40, done: true, at: 1, ...over });
@@ -41,6 +42,17 @@ describe('Rutinas', () => {
   it('solo usa ejercicios que existen en la biblioteca', () => {
     const ids = new Set(LIBRARY.map(e => e.id));
     for (const day of defaultPlan()) for (const s of day.stations) for (const p of PROFILES) if (s[p]) expect(ids.has(s[p]!.ex)).withContext(s[p]!.ex).toBeTrue();
+  });
+});
+
+describe('Viaje', () => {
+  it('cuenta hasta enero y luego hasta la fecha que pongan', () => {
+    expect(tripInfo('', '2026-12-14')).toEqual({ active: true, days: 18, there: false, unit: 'días para enero', text: 'Faltan 18 días' });
+    expect(tripInfo('2027-01-09', '2027-01-08')).toEqual({ active: true, days: 1, there: false, unit: 'día para San Andrés', text: 'Falta 1 día' });
+    expect(tripInfo('2027-01-09', '2027-01-09').there).toBeTrue();
+    expect(tripInfo('2027-01-09', '2027-01-20').active).toBeFalse();
+    expect(tripInfo('', '2027-01-15').text).toBe('¡Es este mes!');
+    expect(tripInfo('', '2027-02-01').active).toBeFalse();
   });
 });
 

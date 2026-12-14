@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, effect, inject, signal } from '@angular/core';
 import { GymStore } from './core/gym-store';
+import { dayKey } from './core/state';
 import { AuthComponent } from './features/auth.component';
 import { LibraryComponent } from './features/library.component';
 import { PlayerComponent } from './features/player.component';
 import { ProgressComponent } from './features/progress.component';
 import { TeamComponent } from './features/team.component';
 import { TodayComponent } from './features/today.component';
+import { TripComponent } from './features/trip.component';
 import { WeekComponent } from './features/week.component';
 import { WhoComponent } from './features/who.component';
 import { ExerciseSheetComponent } from './ui/exercise-sheet.component';
@@ -15,7 +17,7 @@ type Page = 'today' | 'week' | 'library' | 'progress' | 'team';
 
 @Component({
   selector: 'app-root', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AuthComponent, WhoComponent, TodayComponent, WeekComponent, LibraryComponent, ProgressComponent, TeamComponent, PlayerComponent, ExerciseSheetComponent, IconComponent],
+  imports: [AuthComponent, WhoComponent, TripComponent, TodayComponent, WeekComponent, LibraryComponent, ProgressComponent, TeamComponent, PlayerComponent, ExerciseSheetComponent, IconComponent],
   templateUrl: './app.component.html', styleUrl: './app.component.scss'
 })
 export class AppComponent {
@@ -29,7 +31,24 @@ export class AppComponent {
   /** Día que se está entrenando a pantalla completa. */
   readonly training = signal<number | null>(null);
 
-  constructor() { history.replaceState({ page: 'today' }, ''); }
+  readonly trip = signal(false);
+
+  constructor() {
+    history.replaceState({ page: 'today' }, '');
+    // La postal del viaje recibe a cada uno la primera vez que entra en el día.
+    effect(() => {
+      if (!this.store.loggedIn() || this.store.needsSetup() || !this.store.me() || !this.store.tripInfo().active) return;
+      const seen = `${dayKey(this.store.today())}|${this.store.me()}`;
+      if (localStorage.getItem('dl-postal') === seen) return;
+      localStorage.setItem('dl-postal', seen);
+      if (this.training() === null) this.trip.set(true);
+    }, { allowSignalWrites: true });
+  }
+
+  closeTrip(start: boolean): void {
+    this.trip.set(false);
+    if (start) this.train(this.store.todayIndex());
+  }
 
   go(page: Page): void {
     if (page === this.page()) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -47,6 +66,7 @@ export class AppComponent {
   @HostListener('window:popstate', ['$event'])
   onBack(event: PopStateEvent): void {
     this.store.detail.set(null);
+    this.trip.set(false);
     this.page.set(event.state?.page ?? 'today');
     this.training.set(event.state?.training ?? null);
   }

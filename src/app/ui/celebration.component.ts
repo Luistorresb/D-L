@@ -34,6 +34,7 @@ export interface Finished { p: ProfileId; rx: Rx; sets: number[]; }
         <div class="progress">
           <div class="steps" aria-hidden="true">@for (on of steps(); track $index) { <i [class.on]="on"></i> }</div>
           <p><b class="num">{{ count().done }} de {{ count().total }}</b> ejercicios de hoy</p>
+          @if (store.tripInfo().active && !store.tripInfo().there) { <p>{{ count().done === 1 ? 'Primer paso firme hacia San Andrés. ' : 'Un paso más firme hacia San Andrés. ' }}{{ store.tripInfo().text }}</p> }
         </div>
 
         <button class="next" autofocus (click)="dialog.close()">{{ next() }}<app-icon name="right" /></button>

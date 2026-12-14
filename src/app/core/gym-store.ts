@@ -5,6 +5,7 @@ import { LIBRARY } from './library';
 import { AppState, BodyLog, Day, Exercise, PROFILES, ProfileId, Rx, SetLog, Team } from './models';
 import { defaultPlan } from './plan';
 import { ahead, dayKey, emptyState, markKey, merge, migrate, setKey } from './state';
+import { tripInfo } from './trip';
 import { SupabaseService } from './supabase.service';
 
 const LEGACY_KEY = 'gymduo-v1';
@@ -39,6 +40,8 @@ export class GymStore {
   readonly days = computed(() => this.state().days);
   readonly team = computed(() => this.state().team);
   readonly body = computed(() => this.state().body);
+  readonly trip = computed(() => this.state().trip);
+  readonly tripInfo = computed(() => tripInfo(this.trip().date, dayKey(this.today())));
   readonly library = computed(() => [...this.state().custom, ...LIBRARY]);
   readonly sessions = computed(() => this.state().sessions.filter(s => s.done));
   readonly todayIndex = computed(() => (this.today().getDay() + 6) % 7);
@@ -91,6 +94,11 @@ export class GymStore {
   steps(p: ProfileId, day: Day, date: Date): boolean[] {
     return day.stations.flatMap(s => { const rx = s[p]; return rx ? [this.doneSets(p, rx, date) === rx.sets] : []; });
   }
+  /** Qué tan cerca están hoy los dos flotadores: lo que llevan hecho entre ambos, de 0 a 1. */
+  readonly closeness = computed(() => {
+    const day = this.days()[this.todayIndex()], all = PROFILES.flatMap(p => this.steps(p, day, this.today()));
+    return all.length ? all.filter(Boolean).length / all.length : 1;
+  });
   stars(p: ProfileId, rx: Rx, date: Date): number {
     return this.markMap().get(markKey({ day: dayKey(date), profile: p, exercise: this.exercise(rx.ex).name })) ?? 0;
   }
@@ -175,6 +183,7 @@ export class GymStore {
     this.patch(s => { const days = structuredClone(s.days); fn(days); return { days, daysAt: Date.now() }; });
   }
   restorePlan(): void { this.patch(s => ({ days: defaultPlan(s.legacy), daysAt: Date.now() })); this.notify('Rutinas originales restauradas'); }
+  saveTrip(date: string): void { this.patch(() => ({ trip: { date }, tripAt: Date.now() })); }
   saveTeam(team: Team): void { this.patch(() => ({ team, teamAt: Date.now() })); }
   saveBody(entry: Omit<BodyLog, 'at'>): void {
     const same = (b: BodyLog) => b.day === entry.day && b.profile === entry.profile;

@@ -19,7 +19,7 @@ export const markKey = (m: Omit<Mark, 'stars' | 'at'>): string => `${m.day}|${m.
 export const emptyState = (): AppState => ({
   version: 2, sessions: [], days: defaultPlan(), daysAt: 0,
   team: { names: { mujer: '', hombre: '' }, goals: { ...DEFAULT_GOALS } }, teamAt: 0,
-  custom: [], customAt: 0, body: [], marks: []
+  custom: [], customAt: 0, body: [], marks: [], trip: { date: '' }, tripAt: 0
 });
 
 const renamed = (list: SetLog[]): SetLog[] => list.map(s => RENAMED[s.exercise] ? { ...s, exercise: RENAMED[s.exercise] } : s);
@@ -63,7 +63,7 @@ export function ahead(local: AppState, remote: AppState): boolean {
     const there = new Map(b.map(x => [key(x), at(x)]));
     return a.some(x => (there.get(key(x)) ?? -1) < at(x));
   };
-  return local.daysAt > remote.daysAt || local.teamAt > remote.teamAt || local.customAt > remote.customAt
+  return local.daysAt > remote.daysAt || local.teamAt > remote.teamAt || local.customAt > remote.customAt || local.tripAt > remote.tripAt
     || newer(local.sessions, remote.sessions, setKey, s => s.at ?? 0)
     || newer(local.body, remote.body, bodyKey, b => b.at)
     || newer(local.marks, remote.marks, markKey, m => m.at);
@@ -78,6 +78,7 @@ export function merge(local: AppState, remote: AppState): AppState {
     body: union(local.body, remote.body, bodyKey, b => b.at).sort((x, y) => x.day.localeCompare(y.day)),
     marks: union(local.marks, remote.marks, markKey, m => m.at),
     ...(untouched ? { days: defaultPlan(legacy), daysAt: 0 } : remote.daysAt > local.daysAt ? { days: remote.days, daysAt: remote.daysAt } : { days: local.days, daysAt: local.daysAt }),
+    ...(remote.tripAt > local.tripAt ? { trip: remote.trip, tripAt: remote.tripAt } : { trip: local.trip, tripAt: local.tripAt }),
     ...(remote.teamAt > local.teamAt ? { team: remote.team, teamAt: remote.teamAt } : { team: local.team, teamAt: local.teamAt }),
     ...(remote.customAt > local.customAt ? { custom: remote.custom, customAt: remote.customAt } : { custom: local.custom, customAt: local.customAt }),
     legacy
