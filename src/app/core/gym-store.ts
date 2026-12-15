@@ -7,6 +7,7 @@ import { defaultPlan } from './plan';
 import { ahead, dayKey, emptyState, markKey, merge, migrate, setKey } from './state';
 import { tripInfo } from './trip';
 import { DEFAULT_REWARDS } from './fun';
+import { VIDEOS } from './videos';
 import { SupabaseService } from './supabase.service';
 
 const LEGACY_KEY = 'gymduo-v1';
@@ -237,6 +238,17 @@ export class GymStore {
   seePing(id: string): void {
     const now = Date.now();
     this.patch(s => ({ pings: s.pings.map(x => x.id === id ? { ...x, seen: now, at: now } : x) }));
+  }
+
+  // --- Videos de técnica -----------------------------------------------------
+  /** Video del ejercicio: el que eligió el equipo o, si no, el sugerido. */
+  videoOf(ex: Exercise): string {
+    const own = this.state().videos.find(v => v.ex === ex.name);
+    return own ? own.id : VIDEOS[ex.id] ?? '';
+  }
+  setVideo(ex: Exercise, id: string): void {
+    const now = Date.now();
+    this.patch(s => ({ videos: [{ ex: ex.name, id, at: now }, ...s.videos.filter(v => v.ex !== ex.name)] }));
   }
 
   // --- Premios ---------------------------------------------------------------

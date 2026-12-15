@@ -63,6 +63,8 @@ export interface AppState {
   pings: Ping[];
   rewards: Reward[];
   spends: Spend[];
+  /** Video de técnica elegido por el equipo para cada ejercicio (por nombre). Id vacío = quitado. */
+  videos: { ex: string; id: string; at: number }[];
   /** Plan de la primera versión, guardado por si se quiere consultar. */
   legacy?: unknown;
 }

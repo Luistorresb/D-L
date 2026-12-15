@@ -19,7 +19,7 @@ export const markKey = (m: Omit<Mark, 'stars' | 'at'>): string => `${m.day}|${m.
 export const emptyState = (): AppState => ({
   version: 2, sessions: [], days: defaultPlan(), daysAt: 0,
   team: { names: { mujer: '', hombre: '' }, goals: { ...DEFAULT_GOALS } }, teamAt: 0,
-  custom: [], customAt: 0, body: [], marks: [], trip: { date: '' }, tripAt: 0, dares: [], pings: [], rewards: [], spends: []
+  custom: [], customAt: 0, body: [], marks: [], trip: { date: '' }, tripAt: 0, dares: [], pings: [], rewards: [], spends: [], videos: []
 });
 
 const renamed = (list: SetLog[]): SetLog[] => list.map(s => RENAMED[s.exercise] ? { ...s, exercise: RENAMED[s.exercise] } : s);
@@ -71,7 +71,8 @@ export function ahead(local: AppState, remote: AppState): boolean {
     || newer(local.dares, remote.dares, d => d.day, d => d.at)
     || newer(local.pings ?? [], remote.pings ?? [], p => p.id, p => p.at)
     || newer(local.rewards ?? [], remote.rewards ?? [], r => r.id, r => r.at)
-    || newer(local.spends ?? [], remote.spends ?? [], r => r.id, r => r.at);
+    || newer(local.spends ?? [], remote.spends ?? [], r => r.id, r => r.at)
+    || newer(local.videos ?? [], remote.videos ?? [], v => v.ex, v => v.at);
 }
 
 /** Une los datos de dos celulares sin que uno borre lo que registró el otro. */
@@ -87,6 +88,7 @@ export function merge(local: AppState, remote: AppState): AppState {
     pings: union(local.pings ?? [], remote.pings ?? [], p => p.id, p => p.at).sort((a, b) => b.sent - a.sent).slice(0, 120),
     rewards: union(local.rewards ?? [], remote.rewards ?? [], r => r.id, r => r.at),
     spends: union(local.spends ?? [], remote.spends ?? [], r => r.id, r => r.at),
+    videos: union(local.videos ?? [], remote.videos ?? [], v => v.ex, v => v.at),
     ...(untouched ? { days: defaultPlan(legacy), daysAt: 0 } : remote.daysAt > local.daysAt ? { days: remote.days, daysAt: remote.daysAt } : { days: local.days, daysAt: local.daysAt }),
     ...(remote.tripAt > local.tripAt ? { trip: remote.trip, tripAt: remote.tripAt } : { trip: local.trip, tripAt: local.tripAt }),
     ...(remote.teamAt > local.teamAt ? { team: remote.team, teamAt: remote.teamAt } : { team: local.team, teamAt: local.teamAt }),
