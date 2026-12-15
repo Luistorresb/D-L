@@ -44,15 +44,15 @@ import { IconComponent } from './icon.component';
       </div>
     </dialog>`,
   styles: `
-    dialog { width: min(980px, 100%); max-width: none; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--paper); color: var(--ink); overflow: auto; overscroll-behavior: contain }
+    dialog { width: min(980px, 100%); max-width: none; max-height: 94dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--paper); box-shadow: var(--lift); color: var(--ink); overflow: auto; overscroll-behavior: contain }
     dialog[open] { animation: up .45s var(--out) }
     dialog::backdrop { background: #08090cbd }
     @keyframes up { from { transform: translateY(60px); opacity: 0 } }
     .stage { position: relative; min-height: 240px }
     app-media { width: 100%; aspect-ratio: 3 / 2 }
-    .close { position: absolute; top: 12px; right: 12px; background: var(--paper) }
+    .close { position: absolute; top: 12px; right: 12px; background: var(--paper); box-shadow: var(--lift) }
     .close:hover { background: var(--ground) !important }
-    .modes { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 99px; background: var(--paper) }
+    .modes { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; padding: 4px; border-radius: 99px; background: var(--paper); box-shadow: var(--lift) }
     .modes button { min-height: 40px; padding: 0 14px; border-radius: 99px; font-weight: 600; font-size: .9rem }
     .modes .on { background: var(--ink); color: var(--on-ink) }
     .info { display: grid; gap: 20px; padding: 24px 22px 32px; align-content: start }

@@ -43,15 +43,19 @@ import { play, soundOn, toggleSound } from '../core/sound';
       }
     }`,
   styles: `
-    .fab { position: fixed; left: 16px; bottom: calc(var(--nav-h, 72px) + 16px); z-index: 70; width: 60px; height: 60px; border-radius: 50%; background: var(--c); font-size: 1.7rem; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: wiggle 4s ease-in-out infinite }
-    :host(.up) .fab { top: calc(70px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 12px; width: 50px; height: 50px; font-size: 1.35rem; z-index: 45 }
+    .fab { position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 70; width: 68px; height: 68px; border-radius: 24px; background: var(--c); font-size: 1.7rem; box-shadow: var(--float), 0 0 30px -8px var(--c); animation: wiggle 4s ease-in-out infinite }
+    :host(.up) .fab { top: calc(70px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 12px; border-radius: 50%; width: 50px; height: 50px; font-size: 1.35rem; z-index: 45 }
     @keyframes wiggle { 0%, 88%, 100% { transform: rotate(0) } 91% { transform: rotate(-14deg) scale(1.1) } 94% { transform: rotate(12deg) scale(1.1) } 97% { transform: rotate(-6deg) } }
-    @media (min-width: 900px) { .fab { bottom: 24px; left: auto; right: 24px } }
+    @media (min-width: 600px) { .fab { right: auto; left: calc(50% + min(280px, 50% - 90px) + 12px) } }
+    @media (min-width: 1024px) { .fab { left: auto; right: 28px; bottom: 28px; border-radius: 50% } }
     .back { position: fixed; inset: 0; z-index: 80; background: rgba(5, 6, 8, .6); animation: fade .3s both }
     @keyframes fade { from { opacity: 0 } }
-    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; max-height: 88dvh; overflow: auto; display: grid; gap: 14px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--paper); animation: up .45s var(--out) both }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; max-height: 88dvh; overflow: auto; display: grid; gap: 14px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--paper); box-shadow: var(--lift); animation: up .45s var(--out) both }
     @media (min-width: 700px) { .sheet { left: 50%; width: 560px; transform: translateX(-50%); bottom: 20px; border-radius: 28px; animation: none } }
     @keyframes up { from { transform: translateY(100%) } }
+    .sheet::before { content: ''; justify-self: center; width: 44px; height: 5px; margin: -8px 0 2px; border-radius: 9px; background: var(--line) }
+    .sheet { box-shadow: var(--float) }
+    .back { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px) }
     header { display: flex; align-items: center; justify-content: space-between }
     h2 { font-size: 2rem; color: var(--c) }
     .x { width: 44px; height: 44px; border-radius: 50%; background: var(--ground); font-weight: 800 }

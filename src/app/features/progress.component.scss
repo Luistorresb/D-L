@@ -4,7 +4,7 @@
 .tabs button { min-height: 44px; padding: 0 14px; border-radius: 99px; font-weight: 600; color: var(--ink-2); }
 .tabs .on { background: var(--ink); color: var(--on-ink); }
 
-.measure { display: grid; gap: 22px; padding: 22px 20px; border-radius: 24px; background: var(--paper); }
+.measure { display: grid; gap: 22px; padding: 22px 20px; border-radius: 24px; background: var(--paper); box-shadow: var(--lift); }
 .reading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .reading b { font-size: 2.9rem; line-height: 1; }
 .reading small { font-size: 1.1rem; }
@@ -41,7 +41,7 @@ th, td { padding: 8px 0; text-align: left; border-bottom: 1px solid var(--line);
 .weeks { display: grid; grid-template-columns: 18px repeat(8, minmax(0, 44px)); gap: 5px; }
 .weeks > div { display: grid; gap: 5px; }
 .names span { display: grid; place-items: center; font-size: .8rem; }
-.cell { position: relative; aspect-ratio: 1; border-radius: 25%; overflow: hidden; background: var(--paper); }
+.cell { position: relative; aspect-ratio: 1; border-radius: 25%; overflow: hidden; background: var(--paper); box-shadow: var(--lift); }
 .cell i { position: absolute; inset: 0; opacity: 0; background: var(--c); transition: opacity .3s; }
 .cell i.on { opacity: 1; }
 .cell i[data-p='mujer'] { clip-path: polygon(0 0, 97% 0, 0 97%); }

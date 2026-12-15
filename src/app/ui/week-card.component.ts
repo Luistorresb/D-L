@@ -26,7 +26,7 @@ import { PROFILES } from '../core/models';
       <p class="duel"><b>⚔️ Duelo semanal:</b> {{ verdict() }}</p>
     </section>`,
   styles: `
-    .wk { display: grid; gap: 14px; padding: 20px; border-radius: 28px; background: var(--paper) }
+    .wk { display: grid; gap: 14px; padding: 20px; border-radius: 28px; background: var(--paper); box-shadow: var(--lift) }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
     .cols > div { display: grid; gap: 2px; padding: 14px; border-radius: 18px; background: var(--ground); transition: box-shadow .3s }

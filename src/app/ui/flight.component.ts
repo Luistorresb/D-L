@@ -29,11 +29,11 @@ import { GymStore } from '../core/gym-store';
       <p class="muted">{{ line() }}</p>
     </section>`,
   styles: `
-    .flight { display: grid; gap: 10px; padding: 20px; border-radius: 28px; background: var(--paper) }
+    .flight { display: grid; gap: 10px; padding: 20px; border-radius: 28px; background: var(--paper); box-shadow: var(--lift) }
     .head { display: flex; align-items: baseline; justify-content: space-between }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
     .pct { font-size: 1.6rem }
-    svg { width: 100%; height: auto; display: block }
+    svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto }
     .waves path { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 2; animation: wave 4s linear infinite }
     .waves path + path { animation-duration: 6s; opacity: .6 }
     @keyframes wave { to { transform: translateX(-40px) } }

@@ -37,15 +37,15 @@ const KEY = 'dl-logros';
     .head { display: flex; align-items: baseline; justify-content: space-between }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
     ul { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; list-style: none }
-    li button { display: grid; justify-items: center; gap: 6px; width: 92px; padding: 12px 6px; border-radius: 20px; background: var(--paper); opacity: .5; transition: transform .2s var(--out) }
+    li button { display: grid; justify-items: center; gap: 6px; width: 92px; padding: 12px 6px; border-radius: 20px; background: var(--paper); box-shadow: var(--lift); opacity: .5; transition: transform .2s var(--out) }
     li.on button { opacity: 1; background: linear-gradient(160deg, color-mix(in srgb, #ffcf3f 22%, var(--paper)), var(--paper)) }
     li button:active { transform: scale(.94) }
     .i { font-size: 2rem }
     .t { font-size: .78rem; font-weight: 700; line-height: 1.15; text-align: center }
     .pop { position: fixed; inset: 0; z-index: 88; display: grid; place-items: center; padding: 24px; background: rgba(5, 6, 8, .75); animation: fade .3s both }
     @keyframes fade { from { opacity: 0 } }
-    .card { display: grid; justify-items: center; gap: 10px; width: min(100%, 360px); padding: 28px 22px; border-radius: 32px; background: linear-gradient(160deg, #3a2a06, var(--paper) 60%); text-align: center; animation: medal .8s var(--out) both }
-    .card.locked { background: var(--paper) }
+    .card { display: grid; justify-items: center; gap: 10px; width: min(100%, 360px); padding: 28px 22px; border-radius: 32px; background: linear-gradient(160deg, color-mix(in srgb, #ffcf3f 26%, var(--paper)), var(--paper) 60%); text-align: center; animation: medal .8s var(--out) both }
+    .card.locked { background: var(--paper); box-shadow: var(--lift) }
     @keyframes medal { 0% { transform: scale(.3) rotate(-20deg); opacity: 0 } 60% { transform: scale(1.08) rotate(4deg); opacity: 1 } }
     .medal { font-size: 5.5rem; line-height: 1; animation: spin 1.2s var(--out) both }
     @keyframes spin { from { transform: rotateY(540deg) } }

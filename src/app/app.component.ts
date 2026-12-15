@@ -1,7 +1,8 @@
 import { PingComponent } from './ui/ping.component';
 import { SendComponent } from './ui/send.component';
-import { ChangeDetectionStrategy, Component, HostListener, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { GymStore } from './core/gym-store';
+import { theme, toggleTheme } from './core/theme';
 import { dayKey } from './core/state';
 import { AuthComponent } from './features/auth.component';
 import { LibraryComponent } from './features/library.component';
@@ -31,6 +32,22 @@ export class AppComponent {
     { id: 'team', label: 'Equipo', icon: 'team' }
   ];
   readonly page = signal<Page>('today');
+  readonly theme = theme;
+  readonly toggleTheme = toggleTheme;
+  /** La barra de abajo se esconde al bajar leyendo y vuelve al subir. */
+  readonly navHidden = signal(false);
+  readonly scrolled = signal(false);
+  readonly navIndex = computed(() => this.nav.findIndex(n => n.id === this.page()));
+  private lastY = 0;
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    const y = scrollY, d = y - this.lastY;
+    this.scrolled.set(y > 8);
+    if (Math.abs(d) < 6) return;
+    this.navHidden.set(d > 0 && y > 140 && innerHeight + y < document.documentElement.scrollHeight - 40);
+    this.lastY = y;
+  }
   /** Día que se está entrenando a pantalla completa. */
   readonly training = signal<number | null>(null);
 
@@ -57,6 +74,7 @@ export class AppComponent {
     if (page === this.page()) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
     history.pushState({ page }, '');
     this.page.set(page);
+    this.navHidden.set(false);
     scrollTo(0, 0);
   }
   train(day: number): void {

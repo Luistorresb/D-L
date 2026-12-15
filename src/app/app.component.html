@@ -1,5 +1,14 @@
 @if (!store.ready()) {
-  <div class="splash" aria-label="Cargando"><i></i><i></i></div>
+  <div class="boot" role="status" aria-label="Cargando">
+    <div class="boot-mark"><i></i><i></i></div>
+    <div class="boot-page" aria-hidden="true">
+      <span class="skel" style="height: 64px"></span>
+      <span class="skel" style="height: 22px; width: 60%"></span>
+      <span class="skel" style="height: 56px; width: 80%"></span>
+      <span class="skel" style="height: 300px; border-radius: 28px"></span>
+      <span class="skel" style="height: 120px; border-radius: 28px"></span>
+    </div>
+  </div>
 } @else if (!store.loggedIn()) {
   <app-auth />
 } @else if (store.needsSetup()) {
@@ -7,15 +16,25 @@
 } @else if (!store.me()) {
   <app-who />
 } @else {
-  <header class="bar">
+  <header class="bar" [class.scrolled]="scrolled()">
     <button class="logo display" (click)="go('today')" aria-label="D&L, ir a hoy"><i></i><i></i><span>D&amp;L</span></button>
-    <nav aria-label="Principal">
+    <nav aria-label="Principal" [class.hide]="navHidden()" [class.with-fab]="store.me() !== 'duo'" [style.--i]="navIndex()">
+      <span class="blob" aria-hidden="true"></span>
       @for (item of nav; track item.id) {
         <button [class.on]="page() === item.id" [attr.aria-current]="page() === item.id ? 'page' : null" (click)="go(item.id)">
           <app-icon [name]="item.icon" /><span>{{ item.label }}</span>
         </button>
       }
     </nav>
+    <div class="tools">
+    <button class="theme" (click)="toggleTheme()" [attr.aria-label]="theme() === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+      <svg viewBox="0 0 24 24" aria-hidden="true" [class.moon]="theme() === 'dark'">
+        <mask id="tm"><rect width="24" height="24" fill="#fff" /><circle class="bite" cx="24" cy="2" r="7" fill="#000" /></mask>
+        <circle class="core" cx="12" cy="12" r="5.500" mask="url(#tm)" />
+        <g class="rays"><path d="M12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.800 1.800M17.600 17.600l1.800 1.800M4.600 19.400l1.800-1.800M17.600 6.400l1.800-1.800" /></g>
+      </svg>
+      <span class="label">{{ theme() === 'dark' ? 'Modo oscuro' : 'Modo claro' }}</span>
+    </button>
     @if (store.me(); as me) {
       <button class="me" (click)="store.setMe(null)" [attr.aria-label]="(me === 'duo' ? 'Entrenan los dos' : 'Entrenas como ' + store.name(me)) + ', cambiar'">
         @if (me === 'duo') { <i class="dot" data-p="mujer"></i><i class="dot" data-p="hombre"></i>Los dos } @else { <i class="dot" [attr.data-p]="me"></i>{{ store.name(me) }} }
@@ -23,6 +42,7 @@
       </button>
     }
     @if (store.offline()) { <span class="offline">Sin conexión</span> }
+    </div>
   </header>
 
   @switch (page()) {

@@ -37,7 +37,7 @@ const plain = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[
       </form>
     </main>`,
   styles: `
-    .search { display: flex; align-items: center; gap: 10px; width: min(340px, 100%); height: 50px; padding: 0 16px; border-radius: 99px; background: var(--paper) }
+    .search { display: flex; align-items: center; gap: 10px; width: min(340px, 100%); height: 50px; padding: 0 16px; border-radius: 99px; background: var(--paper); box-shadow: var(--lift) }
     .search:focus-within { outline: 2px solid var(--ink) }
     .search input { flex: 1; min-width: 0; border: 0; background: none; outline: none }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 22px 14px }
@@ -46,8 +46,8 @@ const plain = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[
     .item b { margin-top: 10px; line-height: 1.2 } .item span { font-size: .9rem }
     .item app-media { aspect-ratio: 4 / 3; width: 100%; border-radius: 18px; transition: border-radius .4s var(--out), transform .4s var(--out) }
     .item:hover app-media { border-radius: 36px; transform: scale(.98) }
-    .del { position: absolute; top: 6px; right: 6px; background: var(--paper) }
-    .add { display: grid; gap: 14px; padding: 24px 20px; border-radius: 24px; background: var(--paper) }
+    .del { position: absolute; top: 6px; right: 6px; background: var(--paper); box-shadow: var(--lift) }
+    .add { display: grid; gap: 14px; padding: 24px 20px; border-radius: 24px; background: var(--paper); box-shadow: var(--lift) }
     @media (min-width: 900px) {
       .grid { grid-template-columns: repeat(4, 1fr); gap: 34px 22px }
       .add { grid-template-columns: 1.2fr 1.4fr 1fr auto; align-items: end; padding: 32px }

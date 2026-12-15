@@ -28,7 +28,7 @@ import { ExerciseMediaComponent } from '../ui/exercise-media.component';
     @keyframes in { from { transform: translateY(var(--from)) } }
     .half app-media { position: absolute; inset: 0; background: none; mix-blend-mode: luminosity; opacity: .55 }
     .half span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: clamp(8rem, 30vw, 24rem); font-stretch: 150%; color: var(--on) }
-    main { grid-column: 1 / -1; padding: 32px 22px 36px; background: var(--paper) }
+    main { grid-column: 1 / -1; padding: 32px 22px 36px; background: var(--paper); box-shadow: var(--lift) }
     h1 { font-size: clamp(2.1rem, 8vw, 3rem); margin-bottom: 10px }
     form { display: grid; gap: 16px; margin: 24px 0 12px }
     .show { display: flex; align-items: center; gap: 10px; min-height: 32px } .show input { width: 20px; height: 20px; accent-color: var(--ink) }

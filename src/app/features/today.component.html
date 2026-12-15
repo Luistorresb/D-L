@@ -12,7 +12,7 @@
         </button>
       }
     </div>
-    <p class="hello" aria-live="off"><b>Hola, {{ hello().name }}.</b> @for (t of [hello().text]; track t) { <span class="fade">{{ t }}</span> }</p>
+    <p class="hello" aria-live="off"><b>Hola, {{ hello().name }}. </b>@for (t of [hello().text]; track t) { <span class="fade">{{ t }}</span> }</p>
     <div class="title">
       <h1 class="display">{{ day().title }}</h1>
       @if (store.streak() > 0) {

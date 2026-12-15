@@ -96,12 +96,12 @@ import { FlameComponent } from './flame.component';
     app-flame { height: 110px }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
     .big { font-size: clamp(2.4rem, 10vw, 3.4rem) }
-    .name { font-weight: 700; color: #ffb12a }
+    .name { font-weight: 700; color: var(--warn) }
     .off .name { color: var(--ink-2) }
     .status { font-weight: 650; line-height: 1.35 }
-    .status.alert { color: #ffb12a; animation: blink 1.6s ease-in-out infinite }
+    .status.alert { color: var(--warn); animation: blink 1.6s ease-in-out infinite }
     @keyframes blink { 50% { opacity: .55 } }
-    .today { display: flex; flex-wrap: wrap; gap: 8px }
+    .today { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 8px }
     .today span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--ground); font-weight: 650; opacity: .7 }
     .today span.on { opacity: 1; box-shadow: inset 0 0 0 2px var(--c) }
     .cat-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; background: var(--ground); --c: var(--ink); --on: var(--ella) }
@@ -119,9 +119,12 @@ import { FlameComponent } from './flame.component';
     .bar i { display: flex; align-items: center; padding: 0 12px; background: var(--c); color: var(--on); flex-basis: 0; transition: flex-grow .8s var(--out); min-width: 40px }
     .bar i + i { justify-content: flex-end }
     .back { position: fixed; inset: 0; z-index: 80; background: rgba(5, 6, 8, .6) }
-    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; max-height: 88dvh; overflow: auto; display: grid; gap: 14px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--paper); animation: up .45s var(--out) both }
+    .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; max-height: 88dvh; overflow: auto; display: grid; gap: 14px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--paper); box-shadow: var(--lift); animation: up .45s var(--out) both }
     @media (min-width: 700px) { .sheet { left: 50%; width: 560px; transform: translateX(-50%); bottom: 20px; border-radius: 28px; animation: none } }
     @keyframes up { from { transform: translateY(100%) } }
+    .sheet::before { content: ''; justify-self: center; width: 44px; height: 5px; margin: -8px 0 2px; border-radius: 9px; background: var(--line) }
+    .sheet { box-shadow: var(--float) }
+    .back { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px) }
     header { display: flex; align-items: center; justify-content: space-between }
     h2 { font-size: 2rem }
     h3 { font-size: .95rem; color: var(--ink-2) }

@@ -11,7 +11,7 @@ header { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(
 .track span { display: block; height: 5px; border-radius: 5px; background: #ffffff40; overflow: hidden; }
 .track .on span { background: #ffffff66; }
 .track i { display: block; height: 100%; background: var(--c); transition: width .5s var(--out); }
-select { height: 44px; max-width: 128px; padding: 0 10px; border: 0; border-radius: 99px; background: #ffffff1f; font-weight: 600; font-size: .9rem; }
+select { height: 44px; max-width: 128px; padding: 0 10px; border: 0; border-radius: 99px; background: var(--hover); font-weight: 600; font-size: .9rem; }
 select option { color: var(--ink); background: var(--paper); }
 
 /* El panel activo crece e inunda la pantalla con su color */
@@ -104,7 +104,7 @@ footer { display: flex; align-items: center; gap: 8px; padding: 10px 12px calc(1
 footer p { flex: 1; min-width: 0; font-size: .9rem; line-height: 1.25; }
 footer p b, footer p span { display: block; }
 footer p span { color: var(--ink-2); font-size: .84rem; }
-.next { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 99px; background: #ffffff1f; font-weight: 700; transition: background .3s, color .3s; }
+.next { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 99px; background: var(--hover); font-weight: 700; transition: background .3s, color .3s; }
 .next.on { background: var(--ink); color: var(--on-ink); animation: nudge .9s var(--out); }
 @keyframes nudge { 40% { transform: scale(1.1); } }
 
