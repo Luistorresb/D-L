@@ -11,7 +11,7 @@ const KEY = 'dl-logros';
   selector: 'app-medals', standalone: true, imports: [ConfettiComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="medals" aria-labelledby="medals-title">
-      <div class="head"><h2 class="kicker" id="medals-title">🏅 Logros</h2><p class="num">{{ won().length }} de {{ all.length }}</p></div>
+      <div class="head"><h2 class="tag" id="medals-title">Logros</h2><p class="num">{{ won().length }} de {{ all.length }}</p></div>
       <ul>
         @for (a of all; track a.id) {
           <li [class.on]="has(a)"><button (click)="show.set(a)" [attr.aria-label]="a.title + (has(a) ? ', ganado' : ', por ganar')">
@@ -33,15 +33,17 @@ const KEY = 'dl-logros';
       </div>
     }`,
   styles: `
-    .medals { display: grid; gap: 12px }
+    .medals { display: grid; gap: 8px }
     .head { display: flex; align-items: baseline; justify-content: space-between }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
-    ul { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; list-style: none }
-    li button { display: grid; justify-items: center; gap: 6px; width: 92px; padding: 12px 6px; border-radius: 20px; background: var(--paper); box-shadow: var(--lift); opacity: .5; transition: transform .2s var(--out) }
+    ul { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px 8px; list-style: none; scroll-snap-type: x proximity }
+    li { scroll-snap-align: start }
+    li.on button { box-shadow: var(--lift), 0 0 18px -8px #ffcf3f }
+    li button { display: grid; justify-items: center; gap: 4px; width: 74px; padding: 9px 4px; border-radius: 18px; background: var(--paper); box-shadow: var(--lift); opacity: .5; transition: transform .2s var(--out) }
     li.on button { opacity: 1; background: linear-gradient(160deg, color-mix(in srgb, #ffcf3f 22%, var(--paper)), var(--paper)) }
     li button:active { transform: scale(.94) }
-    .i { font-size: 2rem }
-    .t { font-size: .78rem; font-weight: 700; line-height: 1.15; text-align: center }
+    .i { font-size: 1.6rem }
+    .t { font-size: .68rem; font-weight: 700; line-height: 1.15; text-align: center }
     .pop { position: fixed; inset: 0; z-index: 88; display: grid; place-items: center; padding: 24px; background: rgba(5, 6, 8, .75); animation: fade .3s both }
     @keyframes fade { from { opacity: 0 } }
     .card { display: grid; justify-items: center; gap: 10px; width: min(100%, 360px); padding: 28px 22px; border-radius: 32px; background: linear-gradient(160deg, color-mix(in srgb, #ffcf3f 26%, var(--paper)), var(--paper) 60%); text-align: center; animation: medal .8s var(--out) both }

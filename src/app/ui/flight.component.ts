@@ -1,14 +1,15 @@
+import { CountDirective } from './count.directive';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GymStore } from '../core/gym-store';
 
 /** El avión avanza de casa a San Andrés con cada día que entrenan. */
 @Component({
-  selector: 'app-flight', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-flight', standalone: true, imports: [CountDirective], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="flight" aria-label="Rumbo a San Andrés">
+    <section class="flight hud" aria-label="Rumbo a San Andrés">
       <div class="head">
-        <p class="kicker">✈️ Rumbo a San Andrés</p>
-        <p class="pct num">{{ pct() }}%</p>
+        <p class="tag">Rumbo a San Andrés</p>
+        <p class="pct num"><span [count]="pct()"></span>%</p>
       </div>
       <svg viewBox="0 0 320 130" role="img" [attr.aria-label]="'El avión lleva ' + pct() + ' por ciento del camino'">
         <defs>
@@ -29,11 +30,12 @@ import { GymStore } from '../core/gym-store';
       <p class="muted">{{ line() }}</p>
     </section>`,
   styles: `
-    .flight { display: grid; gap: 10px; padding: 20px; border-radius: 28px; background: var(--paper); box-shadow: var(--lift) }
+    .flight { display: grid; gap: 8px; align-content: start; padding: 16px; border-radius: 26px; background: var(--paper); box-shadow: var(--lift) }
     .head { display: flex; align-items: baseline; justify-content: space-between }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
     .pct { font-size: 1.6rem }
-    svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto }
+    svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto }
+    .muted { font-size: .88rem; line-height: 1.3 }
     .waves path { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 2; animation: wave 4s linear infinite }
     .waves path + path { animation-duration: 6s; opacity: .6 }
     @keyframes wave { to { transform: translateX(-40px) } }

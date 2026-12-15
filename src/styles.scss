@@ -12,7 +12,7 @@
   --body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
   --out: cubic-bezier(.2, .9, .25, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
-  --nav-h: 88px;
+  --nav-h: 76px;
   --rail: 0px;
   --r-lg: 28px;
   --r-md: 20px;
@@ -110,19 +110,20 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Cada pantalla entra deslizando y enfocándose */
-.page { max-width: 1240px; margin: 0 auto; padding: 22px 16px calc(var(--nav-h) + 40px); display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); animation: page-in .55s var(--out) both; }
+.page { max-width: 1240px; margin: 0 auto; padding: 14px 16px calc(var(--nav-h) + 28px); display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); animation: page-in .55s var(--out) backwards; }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
-.page > * { animation: rise-in .6s var(--out) both; }
+.page > * { animation: rise-in .6s var(--out) backwards; }
+.page > app-game, .page > app-medals { animation: none; }
 .page > *:nth-child(2) { animation-delay: .05s; } .page > *:nth-child(3) { animation-delay: .1s; } .page > *:nth-child(4) { animation-delay: .15s; }
 .page > *:nth-child(5) { animation-delay: .2s; } .page > *:nth-child(n + 6) { animation-delay: .25s; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } }
 .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
-.page-head h1 { font-size: clamp(2.3rem, 9vw, 4.5rem); }
+.page-head h1 { font-size: clamp(2rem, 8vw, 3.8rem); }
 .page-head p { max-width: 52ch; margin-top: 12px; color: var(--ink-2); }
 .h2 { font-size: clamp(1.35rem, 3.4vw, 1.9rem); line-height: 1; }
 
 /* Botones: respuesta táctil con resorte y brillo que recorre al presionar */
-.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700; white-space: nowrap; box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 70%, transparent); transition: transform .3s var(--spring), box-shadow .3s; }
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 22px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700; white-space: nowrap; box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 70%, transparent); transition: transform .3s var(--spring), box-shadow .3s; }
 .btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--on-ink) 28%, transparent) 50%, transparent 65%); transform: translateX(-120%); }
 .btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
 .btn:hover:not(:disabled)::after { transform: translateX(120%); transition: transform .8s var(--out); }
@@ -135,7 +136,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 
 /* Formularios: campo elevado, etiqueta firme y foco con halo de luz */
 .field { display: grid; gap: 7px; font-size: .88rem; font-weight: 650; color: var(--ink-2); }
-.field input, .field select, .field textarea { width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--edge-hi); border-radius: var(--r-sm); background: var(--paper-2); color: var(--ink); font-weight: 550; font-size: 1rem; transition: border-color .2s, box-shadow .25s, background .2s; }
+.field input, .field select, .field textarea { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--edge-hi); border-radius: var(--r-sm); background: var(--paper-2); color: var(--ink); font-weight: 550; font-size: 1rem; transition: border-color .2s, box-shadow .25s, background .2s; }
 .field input:hover, .field select:hover { border-color: var(--line); }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ella); background: var(--paper); outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--ella) 22%, transparent); }
 
@@ -159,13 +160,13 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 
 /* Tableta: composición híbrida, más aire */
 @media (min-width: 600px) {
-  .page { padding: 28px 28px calc(var(--nav-h) + 40px); gap: 36px; }
+  .page { padding: 22px 28px calc(var(--nav-h) + 32px); gap: 26px; }
   .chips { margin: 0 -28px; padding: 4px 28px; }
 }
 /* Escritorio: riel lateral y composición expansiva */
 @media (min-width: 1024px) {
   :root { --rail: 96px; --nav-h: 0px; }
-  .page { padding: 40px 48px 96px; gap: 48px; }
+  .page { padding: 30px 40px 72px; gap: 30px; }
   .chips { flex-wrap: wrap; margin: 0; padding: 0; }
 }
 @media (min-width: 1360px) { :root { --rail: 232px; } }
@@ -173,3 +174,44 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
   body::before { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Capa futurista ---------- */
+
+/* Borde de energía que gira alrededor de las tarjetas clave */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.neon { position: relative; isolation: isolate; }
+.neon::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--ang), transparent 0 55%, var(--ella) 70%, var(--el) 85%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: neon-spin 5s linear infinite; }
+@keyframes neon-spin { to { --ang: 1turn; } }
+
+/* Esquinas de visor (HUD) en las tarjetas de datos */
+.hud { position: relative; }
+.hud::before { content: ''; position: absolute; inset: 8px; pointer-events: none; border-radius: inherit; opacity: .55;
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) top left / 12px 1.5px, linear-gradient(var(--ink-2), var(--ink-2)) top left / 1.5px 12px,
+    linear-gradient(var(--ink-2), var(--ink-2)) top right / 12px 1.5px, linear-gradient(var(--ink-2), var(--ink-2)) top right / 1.5px 12px,
+    linear-gradient(var(--ink-2), var(--ink-2)) bottom left / 12px 1.5px, linear-gradient(var(--ink-2), var(--ink-2)) bottom left / 1.5px 12px,
+    linear-gradient(var(--ink-2), var(--ink-2)) bottom right / 12px 1.5px, linear-gradient(var(--ink-2), var(--ink-2)) bottom right / 1.5px 12px;
+  background-repeat: no-repeat; }
+
+/* Etiqueta técnica: mayúsculas finas con indicador vivo */
+.tag { display: inline-flex; align-items: center; gap: 8px; font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ella); box-shadow: 0 0 8px var(--ella); animation: live 1.8s ease-in-out infinite; }
+@keyframes live { 50% { opacity: .3; transform: scale(.7); } }
+
+/* Aparición al hacer scroll, donde el navegador lo permite */
+@supports (animation-timeline: view()) {
+  /* Solo actúa mientras la tarjeta entra: después no deja ningún efecto puesto (las hojas fijas de adentro siguen bien). */
+  .page > * { animation: reveal linear backwards; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  /* Estas tarjetas abren hojas a pantalla completa: cualquier animación encima las encerraría o taparía. */
+  .page > app-game, .page > app-medals { animation: none; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(28px) scale(.96); } to { opacity: 1; transform: none; } }
+}
+
+/* Presión táctil en tarjetas: se hunden un poco y vuelven con resorte */
+.press { transition: transform .35s var(--spring); }
+.press:active { transform: scale(.975); }
+
+@media (prefers-reduced-motion: reduce) { .neon::after, .tag::before { animation: none; } }

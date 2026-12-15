@@ -43,7 +43,7 @@ import { play, soundOn, toggleSound } from '../core/sound';
       }
     }`,
   styles: `
-    .fab { position: fixed; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 70; width: 68px; height: 68px; border-radius: 24px; background: var(--c); font-size: 1.7rem; box-shadow: var(--float), 0 0 30px -8px var(--c); animation: wiggle 4s ease-in-out infinite }
+    .fab { position: fixed; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 70; width: 58px; height: 58px; border-radius: 20px; font-size: 1.45rem !important; background: var(--c); font-size: 1.7rem; box-shadow: var(--float), 0 0 30px -8px var(--c); animation: wiggle 4s ease-in-out infinite }
     :host(.up) .fab { top: calc(70px + env(safe-area-inset-top)); bottom: auto; left: auto; right: 12px; border-radius: 50%; width: 50px; height: 50px; font-size: 1.35rem; z-index: 45 }
     @keyframes wiggle { 0%, 88%, 100% { transform: rotate(0) } 91% { transform: rotate(-14deg) scale(1.1) } 94% { transform: rotate(12deg) scale(1.1) } 97% { transform: rotate(-6deg) } }
     @media (min-width: 600px) { .fab { right: auto; left: calc(50% + min(280px, 50% - 90px) + 12px) } }

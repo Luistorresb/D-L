@@ -11,7 +11,7 @@
 @keyframes meet-2 { to { transform: translateX(-14px); } }
 
 /* Barra superior: transparente arriba, cristal al bajar */
-.bar { position: sticky; top: 0; z-index: 30; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; transition: background .35s, box-shadow .35s, backdrop-filter .35s; }
+.bar { position: sticky; top: 0; z-index: 30; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; transition: background .35s, box-shadow .35s, backdrop-filter .35s; }
 /* El cristal va en una capa aparte: si estuviera en la barra, la navegación fija quedaría atrapada dentro. */
 .bar::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; background: var(--glass); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 var(--glass-edge); transition: opacity .35s; }
 .bar.scrolled::before { opacity: 1; }
@@ -24,7 +24,7 @@
 .logo span { margin-left: 10px; letter-spacing: -.02em; }
 .tools { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
-.theme { display: flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; justify-content: center; border-radius: 99px; background: var(--paper); box-shadow: var(--lift); transition: transform .3s var(--spring); }
+.theme { display: flex; align-items: center; gap: 10px; min-height: 40px; min-width: 40px; justify-content: center; border-radius: 99px; background: var(--paper); box-shadow: var(--lift); transition: transform .3s var(--spring); }
 .theme:active { transform: scale(.9) rotate(-12deg); }
 .theme svg { width: 22px; height: 22px; overflow: visible; }
 .theme .core { fill: var(--warn); transition: r .5s var(--spring), fill .4s; }
@@ -35,19 +35,19 @@
 .theme .moon .rays { transform: rotate(90deg) scale(.4); opacity: 0; }
 .theme .label { display: none; font-weight: 650; font-size: .9rem; }
 
-.me { display: flex; align-items: center; gap: 7px; min-height: 44px; max-width: 180px; padding: 0 14px; border-radius: 99px; background: var(--paper); box-shadow: var(--lift); font-weight: 650; white-space: nowrap; overflow: hidden; transition: transform .3s var(--spring); }
+.me { display: flex; align-items: center; gap: 7px; min-height: 40px; font-size: .9rem; max-width: 180px; padding: 0 14px; border-radius: 99px; background: var(--paper); box-shadow: var(--lift); font-weight: 650; white-space: nowrap; overflow: hidden; transition: transform .3s var(--spring); }
 .me:active { transform: scale(.95); }
 .me app-icon { margin-left: 3px; font-size: .85rem; color: var(--ink-2); }
 .offline { padding: 6px 12px; border-radius: 99px; background: var(--warn); color: #140c00; font-size: .8rem; font-weight: 700; animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .6; } }
 
 /* Navegación inferior: cápsula de cristal flotante con una gota que fluye hasta la sección activa */
-nav { --n: 5; position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 6px; border-radius: 26px; background: var(--glass); backdrop-filter: saturate(1.8) blur(22px); -webkit-backdrop-filter: saturate(1.8) blur(22px); box-shadow: var(--float); transition: transform .5s var(--out), opacity .3s; }
-nav.with-fab { right: 90px; }
+nav { --n: 5; position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 30; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 5px; border-radius: 22px; background: var(--glass); backdrop-filter: saturate(1.8) blur(22px); -webkit-backdrop-filter: saturate(1.8) blur(22px); box-shadow: var(--float); transition: transform .5s var(--out), opacity .3s; }
+nav.with-fab { right: 78px; }
 nav.hide { transform: translateY(calc(100% + 24px)); opacity: 0; }
-.blob { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / var(--n)); border-radius: 20px; background: var(--ink); box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ink) 70%, transparent); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .55s var(--spring); }
+.blob { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--n)); border-radius: 17px; background: var(--ink); box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ink) 70%, transparent); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .55s var(--spring); }
 .blob::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 18px; height: 3px; margin-left: -9px; border-radius: 3px; background: linear-gradient(90deg, var(--ella), var(--el)); filter: blur(.3px); }
-nav button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 56px; border-radius: 20px; color: var(--ink-2); font-size: .7rem; font-weight: 650; letter-spacing: .01em; transition: color .3s; }
+nav button { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 48px; border-radius: 18px; color: var(--ink-2); font-size: .64rem; letter-spacing: .03em; font-weight: 650; letter-spacing: .01em; transition: color .3s; }
 nav button.on { color: var(--on-ink); }
 nav app-icon { font-size: 1.15rem; transition: transform .45s var(--spring); }
 nav button.on app-icon { transform: translateY(-1px) scale(1.12); }

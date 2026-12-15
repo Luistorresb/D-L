@@ -1,3 +1,4 @@
+import { CountDirective } from './count.directive';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CAT_MOOD, FLAME_NAME, flameLevel } from '../core/fun';
 import { GymStore } from '../core/gym-store';
@@ -9,14 +10,14 @@ import { FlameComponent } from './flame.component';
 
 /** Marcador del equipo: la llama, Alanita, los cocos de cada uno, el duelo de hoy y los premios. */
 @Component({
-  selector: 'app-game', standalone: true, imports: [CatComponent, ConfettiComponent, FlameComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-game', standalone: true, imports: [CountDirective, CatComponent, ConfettiComponent, FlameComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="game" aria-label="Marcador del equipo">
+    <section class="game neon" aria-label="Marcador del equipo">
       <div class="flame-box" [class.off]="!flame().days">
         <app-flame [days]="flame().days" [risk]="flame().risk" />
         <div>
-          <p class="kicker">Llama del equipo</p>
-          <p class="big display"><span class="num">{{ flame().days }}</span> {{ flame().days === 1 ? 'día' : 'días' }}</p>
+          <p class="tag">Llama del equipo</p>
+          <p class="big display"><span class="num" [count]="flame().days"></span> {{ flame().days === 1 ? 'día' : 'días' }}</p>
           <p class="name">{{ flameName() }}</p>
         </div>
       </div>
@@ -36,7 +37,7 @@ import { FlameComponent } from './flame.component';
         @for (p of profiles; track p) {
           <div class="coin" [attr.data-p]="p">
             <span class="who"><i class="dot"></i>{{ store.name(p) }}</span>
-            <b class="num">{{ store.coins(p) }} <span aria-hidden="true">🥥</span></b>
+            <b class="num"><span [count]="store.coins(p)"></span> <span aria-hidden="true">🥥</span></b>
             @if (gain()[p]; as g) { @for (k of [g.key]; track k) { <span class="gain num" aria-hidden="true">+{{ g.n }} 🥥</span> } }
           </div>
         }
@@ -44,7 +45,7 @@ import { FlameComponent } from './flame.component';
       </div>
 
       <div class="duel">
-        <p class="kicker">⚔️ Duelo de hoy</p>
+        <p class="tag">Duelo de hoy</p>
         <div class="bar" role="img" [attr.aria-label]="duelText()">
           <i data-p="mujer" [style.flex-grow]="duel().mujer + .5"><b class="num">{{ duel().mujer }}</b></i>
           <i data-p="hombre" [style.flex-grow]="duel().hombre + .5"><b class="num">{{ duel().hombre }}</b></i>
@@ -91,31 +92,31 @@ import { FlameComponent } from './flame.component';
       </section>
     }`,
   styles: `
-    .game { display: grid; gap: 16px; padding: 20px; border-radius: 28px; background: radial-gradient(120% 90% at 10% 0%, rgba(255, 140, 50, .18), transparent 60%), var(--paper) }
-    .flame-box { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 14px }
-    app-flame { height: 110px }
+    .game { display: grid; gap: 12px; padding: 16px; border-radius: 26px; background: radial-gradient(120% 90% at 10% 0%, rgba(255, 140, 50, .18), transparent 60%), var(--paper) }
+    .flame-box { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 12px }
+    app-flame { height: 82px }
     .kicker { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2) }
-    .big { font-size: clamp(2.4rem, 10vw, 3.4rem) }
+    .big { font-size: clamp(2rem, 9vw, 2.8rem); text-shadow: 0 0 24px rgba(255, 140, 50, .35) }
     .name { font-weight: 700; color: var(--warn) }
     .off .name { color: var(--ink-2) }
-    .status { font-weight: 650; line-height: 1.35 }
+    .status { font-weight: 650; font-size: .92rem; line-height: 1.3 }
     .status.alert { color: var(--warn); animation: blink 1.6s ease-in-out infinite }
     @keyframes blink { 50% { opacity: .55 } }
     .today { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 8px }
-    .today span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--ground); font-weight: 650; opacity: .7 }
+    .today span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; font-size: .88rem; border-radius: 999px; background: var(--ground); font-weight: 650; opacity: .7 }
     .today span.on { opacity: 1; box-shadow: inset 0 0 0 2px var(--c) }
-    .cat-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 20px; background: var(--ground); --c: var(--ink); --on: var(--ella) }
-    .cat-row app-cat { height: 70px }
+    .cat-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 18px; font-size: .9rem; background: var(--ground); --c: var(--ink); --on: var(--ella) }
+    .cat-row app-cat { height: 52px }
     .cat-row p { font-weight: 650 }
     .coins { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
-    .coin { position: relative; display: grid; gap: 2px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--c) 18%, var(--ground)) }
+    .coin { position: relative; display: grid; gap: 0; padding: 9px 12px; border-radius: 16px; background: color-mix(in srgb, var(--c) 18%, var(--ground)) }
     .who { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: .9rem }
-    .coin b { font-size: 1.7rem }
+    .coin b { font-size: 1.4rem }
     .gain { position: absolute; right: 12px; top: 8px; font-weight: 800; color: var(--c); animation: gain 1.6s var(--out) both }
     @keyframes gain { 0% { transform: translateY(10px) scale(.5); opacity: 0 } 30% { transform: translateY(-4px) scale(1.2); opacity: 1 } 100% { transform: translateY(-30px); opacity: 0 } }
     .coins .btn { grid-column: 1 / -1 }
     .duel { display: grid; gap: 8px }
-    .bar { display: flex; height: 34px; border-radius: 999px; overflow: hidden; gap: 3px }
+    .bar { display: flex; height: 28px; border-radius: 999px; overflow: hidden; gap: 3px }
     .bar i { display: flex; align-items: center; padding: 0 12px; background: var(--c); color: var(--on); flex-basis: 0; transition: flex-grow .8s var(--out); min-width: 40px }
     .bar i + i { justify-content: flex-end }
     .back { position: fixed; inset: 0; z-index: 80; background: rgba(5, 6, 8, .6) }

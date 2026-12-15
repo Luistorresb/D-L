@@ -21,7 +21,7 @@ import { IconComponent } from './icon.component';
       }
     </section>`,
   styles: `
-    .dare { position: relative; overflow: hidden; display: grid; justify-items: start; gap: 12px; padding: 20px; border-radius: 28px; background: linear-gradient(120deg, color-mix(in srgb, var(--ella) 22%, var(--paper)), color-mix(in srgb, var(--el) 22%, var(--paper))); }
+    .dare { position: relative; overflow: hidden; display: grid; justify-items: start; align-content: start; gap: 10px; height: 100%; padding: 16px; border-radius: 26px; background: linear-gradient(120deg, color-mix(in srgb, var(--ella) 22%, var(--paper)), color-mix(in srgb, var(--el) 22%, var(--paper))); }
     .kicker { display: flex; align-items: center; gap: 10px; font-weight: 700; }
     .dots { display: flex; }
     .dots i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); mix-blend-mode: screen; }
@@ -30,7 +30,7 @@ import { IconComponent } from './icon.component';
     .dare:not(.done) .dots i + i { animation-name: hug-2; }
     @keyframes hug { to { transform: translateX(3px); } }
     @keyframes hug-2 { to { transform: translateX(-3px); } }
-    .text { max-width: 44ch; font-size: 1.2rem; font-weight: 650; line-height: 1.35; text-wrap: balance; }
+    .text { max-width: 44ch; font-size: 1.05rem; font-weight: 650; line-height: 1.35; text-wrap: balance; }
     .done .text { opacity: .7; }
     .ok { display: flex; align-items: center; gap: 8px; font-weight: 700; animation: pop .6s var(--out) both; }
     .undo { min-height: 44px; font-size: .9rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
