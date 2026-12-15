@@ -39,4 +39,8 @@
 
 @if (store.detail(); as ex) { <app-exercise-sheet [exercise]="ex" /> }
 <app-news />
+@if (store.loggedIn() && store.me()) {
+  <app-send [training]="training() !== null" />
+  <app-ping />
+}
 <div class="toast" role="status" [class.on]="store.toast()">{{ store.toast() }}</div>

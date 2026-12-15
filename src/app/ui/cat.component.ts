@@ -17,6 +17,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           <g class="open"><circle cx="49" cy="45" r="4.200" /><circle cx="71" cy="45" r="4.200" /><circle cx="50.500" cy="43.500" r="1.300" class="shine" /><circle cx="72.500" cy="43.500" r="1.300" class="shine" /></g>
           <path class="nose" d="M57 54h6l-3 3.500z" />
           <path class="whisk" d="M40 56H24M40 60l-14 4M80 56h16M80 60l14 4" />
+          @if (level() === 0) { <path class="tear" d="M47 50q-2 5 0 7q2-2 0-7z" /> }
+          @if (level() >= 2) { <g class="bow"><path d="M70 22l-10-8v16zM70 22l10-8v16z" /><circle cx="70" cy="22" r="3.500" /></g> }
+          @if (level() >= 3) { <g class="shades"><rect x="38" y="39" width="20" height="12" rx="5" /><rect x="62" y="39" width="20" height="12" rx="5" /><path d="M58 44h4" /></g> }
+          @if (level() >= 4) { <path class="crown" d="M42 18 46 2l8 10 6-12 6 12 8-10 4 16z" /> }
         </g>
       </g>
       <g class="zz"><text x="92" y="24">z</text><text x="102" y="12">z</text></g>
@@ -30,6 +34,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .closed path, .whisk { fill: none; stroke: var(--c); stroke-width: 2.400; stroke-linecap: round }
     .open circle { fill: var(--c) } .open .shine { fill: currentColor }
     .nose { fill: #f4b0ce }
+    .tear { fill: #8fd3ff }
+    .bow path, .bow circle { fill: #ff5c8a }
+    .shades rect { fill: #111 } .shades path { stroke: #111; stroke-width: 3 }
+    .crown { fill: #ffcf3f; stroke: #b8860b; stroke-width: 1.500; animation: shine 2s ease-in-out infinite alternate }
+    @keyframes shine { to { filter: brightness(1.3) } }
     .open { display: none }
     .zz { fill: currentColor; font: 800 14px var(--display) }
     .zz text { animation: zz 2.4s ease-in-out infinite } .zz text + text { animation-delay: 1.2s; font-size: 18px }
@@ -44,4 +53,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class CatComponent {
   readonly awake = input(false);
+  /** Ánimo según la llama: 0 triste, 2 moño, 3 gafas, 4 corona. */
+  readonly level = input(1);
 }

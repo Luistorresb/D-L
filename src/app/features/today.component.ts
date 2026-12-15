@@ -1,3 +1,7 @@
+import { FlightComponent } from '../ui/flight.component';
+import { GameComponent } from '../ui/game.component';
+import { MedalsComponent } from '../ui/medals.component';
+import { WeekCardComponent } from '../ui/week-card.component';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, output, signal } from '@angular/core';
 import { STARS, helloText, weekdayLine } from '../core/cheers';
 import { isShared, kindText, rxText, takesTurns } from '../core/format';
@@ -11,7 +15,7 @@ import { DareComponent } from '../ui/dare.component';
 import { SeaComponent } from '../ui/sea.component';
 
 @Component({
-  selector: 'app-today', standalone: true, imports: [CelebrationComponent, DareComponent, SeaComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-today', standalone: true, imports: [CelebrationComponent, DareComponent, GameComponent, FlightComponent, MedalsComponent, WeekCardComponent, SeaComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.component.html', styleUrl: './today.component.scss'
 })
 export class TodayComponent implements OnDestroy {

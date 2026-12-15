@@ -97,6 +97,20 @@ describe('Datos', () => {
     expect(ahead(a, emptyState())).toBeTrue();
   });
 
+  it('une los mensajes en vivo y respeta cuando el otro los vio', () => {
+    const ping = { id: 'a', from: 'mujer' as const, to: 'hombre' as const, kind: 'rosa', text: 'Rosa', sent: 1, at: 1 };
+    const mine = { ...emptyState(), pings: [ping] }, his = { ...emptyState(), pings: [{ ...ping, seen: 5, at: 5 }] };
+    expect(ahead(mine, emptyState())).toBeTrue();
+    expect(merge(mine, his).pings[0].seen).toBe(5);
+    expect(ahead(his, mine)).toBeTrue();
+  });
+  it('une premios y canjes de los dos celulares', () => {
+    const a = { ...emptyState(), rewards: [{ id: 'r1', title: 'Pizza', cost: 40, at: 1 }] };
+    const b = { ...emptyState(), spends: [{ id: 's1', p: 'mujer' as const, title: 'Helado', cost: 40, at: 2 }] };
+    const both = merge(a, b);
+    expect(both.rewards.length).toBe(1);
+    expect(both.spends.length).toBe(1);
+  });
   it('sabe cuándo falta guardar algo en la nube', () => {
     const cloud = { ...emptyState(), sessions: [log({ at: 2 })] };
     expect(ahead(emptyState(), cloud)).toBeFalse();

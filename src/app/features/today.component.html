@@ -16,7 +16,7 @@
     <div class="title">
       <h1 class="display">{{ day().title }}</h1>
       @if (store.streak() > 0) {
-        <button class="streak" (click)="progress.emit()"><b class="num">{{ store.streak() }}</b>{{ store.streak() === 1 ? 'día de racha' : 'días de racha' }}</button>
+        <button class="streak" (click)="progress.emit()"><span aria-hidden="true">🔥</span><b class="num">{{ store.streak() }}</b>{{ store.streak() === 1 ? 'día de llama' : 'días de llama' }}</button>
       }
     </div>
   </section>
@@ -55,7 +55,11 @@
       </button>
     }
 
+    <app-game />
+    <app-flight />
     <app-dare />
+    <app-medals />
+    <app-week-card />
 
     <section class="route">
       <div class="route-head">
@@ -121,7 +125,11 @@
         <span class="words"><b class="display">San Andrés</b>{{ store.tripInfo().text }}</span>
       </button>
     }
+    <app-game />
+    <app-flight />
     <app-dare />
+    <app-medals />
+    <app-week-card />
     <section class="rest-day">
       <div class="circles" aria-hidden="true"><i></i><i></i></div>
       <div>

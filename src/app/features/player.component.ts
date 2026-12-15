@@ -9,6 +9,7 @@ import { ConfettiComponent } from '../ui/confetti.component';
 import { ExerciseMediaComponent } from '../ui/exercise-media.component';
 import { StretchComponent } from '../ui/stretch.component';
 import { isStretch } from '../core/stretch';
+import { play } from '../core/sound';
 import { IconComponent } from '../ui/icon.component';
 
 type Who = 'duo' | ProfileId;
@@ -151,6 +152,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
     const combo = (this.bang()[p]?.combo ?? 0) + 1, key = Date.now();
     this.bang.update(b => ({ ...b, [p]: { word: BANGS[Math.floor(Math.random() * BANGS.length)], combo, key } }));
     this.joke.update(j => ({ ...j, [p]: (j[p] ?? Math.floor(Math.random() * 12)) + 1 }));
+    play(combo % 3 === 0 ? 'boom' : 'pop');
     this.restUntil.update(r => ({ ...r, [p]: this.nextSet(p) ? Date.now() + rx.rest * 1000 : undefined }));
     this.now.set(Date.now());
     this.forced.set(null);
@@ -165,7 +167,8 @@ export class PlayerComponent implements OnInit, OnDestroy {
     this.forced.set(null);
     this.celebrate({ p, rx, sets: this.store.finish(p, rx, value, kg) });
   }
-  private celebrate(item: Finished): void { this.party.update(list => [...list, item]); }
+  private celebrate(item: Finished): void {
+    play('chime'); this.party.update(list => [...list, item]); }
   /** Al cerrar la celebración se pasa a la siguiente estación, si ya no falta nadie. */
   endParty(goOn: boolean): void {
     this.party.update(list => list.slice(1));
@@ -228,6 +231,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
     for (const p of PROFILES) {
       const r = rests[p], w = work[p];
       if (r && before < r && now >= r) this.signal(660);
+      if (r && before < r - 5000 && now >= r - 5000) play('meow');
       if (w && now >= w.start + w.seconds * 1000) { this.signal(880); this.complete(p); }
     }
   }

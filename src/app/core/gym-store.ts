@@ -2,14 +2,15 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Voice, newsText } from './cheers';
 import { customExercise } from './custom';
 import { LIBRARY } from './library';
-import { AppState, BodyLog, Day, Exercise, PROFILES, ProfileId, Rx, SetLog, Team } from './models';
+import { AppState, BodyLog, Day, Exercise, PROFILES, ProfileId, Reward, Rx, SetLog, Team } from './models';
 import { defaultPlan } from './plan';
 import { ahead, dayKey, emptyState, markKey, merge, migrate, setKey } from './state';
 import { tripInfo } from './trip';
+import { DEFAULT_REWARDS } from './fun';
 import { SupabaseService } from './supabase.service';
 
 const LEGACY_KEY = 'gymduo-v1';
-const POLL_MS = 6000;
+const POLL_MS = 3000;
 const OWNER_KEY = 'gymdl-registered-email';
 
 /** Quién usa este celular: una persona o los dos juntos. */
@@ -130,21 +131,139 @@ export class GymStore {
     return { value, kg: s.kg };
   }
 
-  /** Días con entrenamiento seguidos, sin contar los descansos planeados. */
-  readonly streak = computed(() => {
-    const active = this.activeDays();
-    if (!active.size) return 0;
-    const first = [...active].sort()[0].slice(0, 10);
-    let streak = 0;
-    for (let i = 0; i < 1000; i++) {
-      const d = new Date(this.today());
-      d.setDate(d.getDate() - i);
-      if (dayKey(d) < first) break;
-      if (PROFILES.some(p => active.has(`${dayKey(d)}|${p}`))) streak++;
-      else if (i > 0 && this.days()[(d.getDay() + 6) % 7].stations.length) break;
+  /**
+   * La llama del equipo: días de entreno seguidos en que los dos cumplieron.
+   * Los descansos no la apagan; un día de entreno en que alguno falta, sí.
+   */
+  readonly flame = computed(() => {
+    const active = this.activeDays(), days = this.days(), today = dayKey(this.today());
+    const first = [...active].sort()[0]?.slice(0, 10);
+    let run = 0, best = 0, both = 0, risk = false;
+    if (first) {
+      const d = new Date(first + 'T12:00:00');
+      for (let k = 0; k < 500 && dayKey(d) <= today; k++, d.setDate(d.getDate() + 1)) {
+        const key = dayKey(d), plan = days[(d.getDay() + 6) % 7];
+        const due = PROFILES.filter(p => plan.stations.some(s => s[p]));
+        const ok = due.length > 0 && due.every(p => active.has(`${key}|${p}`));
+        if (PROFILES.every(p => active.has(`${key}|${p}`))) both++;
+        if (ok) run++;
+        else if (due.length && key !== today) run = 0;
+        if (key === today) risk = due.length > 0 && !ok;
+        best = Math.max(best, run);
+      }
     }
-    return streak;
+    const todayCount = PROFILES.filter(p => active.has(`${today}|${p}`)).length;
+    return { days: run, best, both, risk, todayCount };
   });
+  /** Se conserva el nombre de antes para las pantallas que lo usan. */
+  readonly streak = computed(() => this.flame().days);
+
+  /** Cocos ganados menos los gastados: 1 por serie, 10 por día completo, 5 por reto, 3 por día juntos. */
+  coins(p: ProfileId): number {
+    const s = this.state(), mine = this.sessions().filter(x => x.profile === p);
+    const full = new Set<string>();
+    for (const key of new Set(mine.map(x => dayKey(x.date)))) {
+      const date = new Date(key + 'T12:00:00');
+      if (this.progress(p, this.days()[(date.getDay() + 6) % 7], date) === 100) full.add(key);
+    }
+    const spent = s.spends.filter(x => x.p === p && !x.gone).reduce((a, x) => a + x.cost, 0);
+    return mine.length + full.size * 10 + s.dares.filter(d => d.done).length * 5 + this.flame().both * 3 - spent;
+  }
+
+  readonly stats = computed(() => {
+    const done = this.sessions(), s = this.state(), f = this.flame();
+    const glute = (name: string) => this.exerciseByName(name)?.muscle === 'Glúteos';
+    return {
+      workouts: new Set(done.map(x => dayKey(x.date))).size,
+      sets: { mujer: done.filter(x => x.profile === 'mujer').length, hombre: done.filter(x => x.profile === 'hombre').length },
+      flame: f.days, best: f.best, both: f.both,
+      dares: s.dares.filter(d => d.done).length,
+      stretches: done.filter(x => x.exercise.startsWith('Estiramiento')).length,
+      pings: s.pings.length, spends: s.spends.filter(x => !x.gone).length,
+      glutes: done.filter(x => glute(x.exercise)).length,
+      early: done.filter(x => new Date(x.date).getHours() < 7).length
+    };
+  });
+
+  /** Lo de esta semana (lunes a domingo) de cada uno. */
+  readonly week = computed(() => {
+    const monday = this.dateOf(0), from = dayKey(monday);
+    const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 6);
+    const to = dayKey(sunday), today = dayKey(this.today());
+    const per = (p: ProfileId) => {
+      const list = this.sessions().filter(x => x.profile === p && dayKey(x.date) >= from && dayKey(x.date) <= to);
+      let kilos = 0, best: { name: string; kg: number; reps: number } | null = null;
+      for (const x of list) {
+        if (this.exerciseByName(x.exercise)?.unit !== 'reps') continue;
+        kilos += x.reps * x.weight;
+        if (!best || x.weight > best.kg) best = { name: x.exercise, kg: x.weight, reps: x.reps };
+      }
+      return { sets: list.length, kilos, days: new Set(list.map(x => dayKey(x.date))).size, best, today: list.filter(x => dayKey(x.date) === today).length };
+    };
+    return { mujer: per('mujer'), hombre: per('hombre'), seed: Number(from.replace(/-/g, '')) };
+  });
+
+  /** Avance del avión hacia San Andrés: días entrenados entre los planeados desde 45 días antes del viaje. */
+  readonly flight = computed(() => {
+    const trip = this.trip().date || '2027-01-13', end = new Date(trip + 'T12:00:00'), today = dayKey(this.today());
+    const d = new Date(end); d.setDate(d.getDate() - 45);
+    let planned = 0, done = 0;
+    for (; d < end; d.setDate(d.getDate() + 1)) {
+      const plan = this.days()[(d.getDay() + 6) % 7], due = PROFILES.filter(p => plan.stations.some(s => s[p]));
+      if (!due.length) continue;
+      planned++;
+      if (dayKey(d) <= today) done += due.filter(p => this.trained(p, d)).length / due.length;
+    }
+    return planned ? Math.min(1, done / planned) : 0;
+  });
+
+  // --- Mensajes en vivo ------------------------------------------------------
+  readonly pings = computed(() => this.state().pings);
+  /** Mensajes para mí que aún no he visto, del más viejo al más nuevo. */
+  readonly incoming = computed(() => {
+    const me = this.me();
+    if (me !== 'mujer' && me !== 'hombre') return [];
+    const recent = Date.now() - 36 * 3600_000;
+    return this.pings().filter(x => x.to === me && !x.seen && x.sent > recent).sort((a, b) => a.sent - b.sent);
+  });
+  sendPing(kind: string, text: string): void {
+    const me = this.me();
+    if (me !== 'mujer' && me !== 'hombre') return;
+    const now = Date.now(), to: ProfileId = me === 'mujer' ? 'hombre' : 'mujer';
+    this.patch(s => ({ pings: [{ id: `${now}-${Math.random().toString(36).slice(2, 7)}`, from: me, to, kind, text, sent: now, at: now }, ...s.pings] }));
+    clearTimeout(this.syncTimer);
+    void this.sync();
+  }
+  seePing(id: string): void {
+    const now = Date.now();
+    this.patch(s => ({ pings: s.pings.map(x => x.id === id ? { ...x, seen: now, at: now } : x) }));
+  }
+
+  // --- Premios ---------------------------------------------------------------
+  readonly rewards = computed(() => {
+    const own = this.state().rewards, ids = new Set(own.map(r => r.id));
+    return [...DEFAULT_REWARDS.filter(r => !ids.has(r.id)).map((r): Reward => ({ ...r, at: 0 })), ...own].filter(r => !r.gone).sort((a, b) => a.cost - b.cost);
+  });
+  readonly spends = computed(() => this.state().spends.filter(x => !x.gone).sort((a, b) => b.at - a.at));
+  addReward(title: string, cost: number): void {
+    const now = Date.now();
+    this.patch(s => ({ rewards: [...s.rewards, { id: `r${now}`, title, cost, at: now }] }));
+  }
+  removeReward(id: string): void {
+    const now = Date.now(), base = this.rewards().find(r => r.id === id);
+    if (base) this.patch(s => ({ rewards: [...s.rewards.filter(r => r.id !== id), { ...base, gone: true, at: now }] }));
+  }
+  redeem(p: ProfileId, title: string, cost: number): boolean {
+    if (this.coins(p) < cost) return false;
+    const now = Date.now();
+    this.patch(s => ({ spends: [{ id: `s${now}`, p, title, cost, at: now }, ...s.spends] }));
+    this.sendPing('reward', `Canjeé un premio: ${title} 🎁`);
+    return true;
+  }
+  undoSpend(id: string): void {
+    const now = Date.now();
+    this.patch(s => ({ spends: s.spends.map(x => x.id === id ? { ...x, gone: true, at: now } : x) }));
+  }
 
   // --- Cambios -------------------------------------------------------------
   saveSet(p: ProfileId, rx: Rx, set: number, reps: number, weight: number): void {
@@ -268,9 +387,10 @@ export class GymStore {
       const row = await this.supabase.loadState(user);
       if (this.userId !== user) return false;
       const remote = row && migrate(row.payload);
-      const before = this.mateSteps();
+      const before = this.mateSteps(), unseen = this.unseenSent();
       if (remote) this.state.set(merge(this.state(), remote));
       this.announce(before);
+      this.seenNews(unseen);
       this.saveLocal();
       const old = (row?.payload as { version?: number } | undefined)?.version !== 2;
       this.seen = row?.stamp ?? null;
@@ -306,6 +426,16 @@ export class GymStore {
     const rx = this.days()[this.todayIndex()].stations.flatMap(s => s[after.p] ? [s[after.p]!] : [])[i];
     const me: ProfileId = after.p === 'mujer' ? 'hombre' : 'mujer';
     this.news.set({ p: after.p, text: newsText(this.voice(me), this.exercise(rx.ex).name, Date.now() >> 10) });
+  }
+
+  /** Mis mensajes que la otra persona todavía no ha visto. */
+  private unseenSent(): Set<string> {
+    const me = this.me();
+    return new Set(this.pings().filter(x => x.from === me && !x.seen).map(x => x.id));
+  }
+  private seenNews(before: Set<string>): void {
+    const seen = this.pings().find(x => before.has(x.id) && x.seen);
+    if (seen) this.notify(`${this.name(seen.to)} vio tu mensaje ❤️`);
   }
 
   /** Con la app abierta, trae a los pocos segundos lo que marcó la otra persona. */

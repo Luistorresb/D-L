@@ -39,6 +39,13 @@ export interface BodyLog { day: string; profile: ProfileId; kg?: number; waist?:
 /** Estrellas que cada uno se pone al terminar un ejercicio. */
 export interface Mark { day: string; profile: ProfileId; exercise: string; stars: number; at: number; }
 
+/** Mensaje en vivo de uno al otro. `at` cambia cuando se marca como visto. */
+export interface Ping { id: string; from: ProfileId; to: ProfileId; kind: string; text: string; sent: number; at: number; seen?: number; }
+/** Premio que se canjea con cocos. */
+export interface Reward { id: string; title: string; cost: number; at: number; gone?: boolean; }
+/** Premio canjeado por alguien. */
+export interface Spend { id: string; p: ProfileId; title: string; cost: number; at: number; gone?: boolean; }
+
 export interface Team { names: Record<ProfileId, string>; goals: Record<ProfileId, string>; }
 
 export interface AppState {
@@ -53,6 +60,9 @@ export interface AppState {
   trip: { date: string }; tripAt: number;
   /** Retos en pareja del día que ya cumplieron. */
   dares: { day: string; done: boolean; at: number }[];
+  pings: Ping[];
+  rewards: Reward[];
+  spends: Spend[];
   /** Plan de la primera versión, guardado por si se quiere consultar. */
   legacy?: unknown;
 }

@@ -1,3 +1,5 @@
+import { PingComponent } from './ui/ping.component';
+import { SendComponent } from './ui/send.component';
 import { ChangeDetectionStrategy, Component, HostListener, effect, inject, signal } from '@angular/core';
 import { GymStore } from './core/gym-store';
 import { dayKey } from './core/state';
@@ -18,7 +20,7 @@ type Page = 'today' | 'week' | 'library' | 'progress' | 'team';
 
 @Component({
   selector: 'app-root', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AuthComponent, WhoComponent, TripComponent, NewsComponent, TodayComponent, WeekComponent, LibraryComponent, ProgressComponent, TeamComponent, PlayerComponent, ExerciseSheetComponent, IconComponent],
+  imports: [PingComponent, SendComponent, AuthComponent, WhoComponent, TripComponent, NewsComponent, TodayComponent, WeekComponent, LibraryComponent, ProgressComponent, TeamComponent, PlayerComponent, ExerciseSheetComponent, IconComponent],
   templateUrl: './app.component.html', styleUrl: './app.component.scss'
 })
 export class AppComponent {
