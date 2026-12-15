@@ -1,22 +1,25 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
-import { STARS, cheerText, cheerTitle, starAnswer } from '../core/cheers';
+import { Moment, STARS, cheerText, cheerTitle, mateLine, starAnswer } from '../core/cheers';
 import { GymStore } from '../core/gym-store';
 import { Day, ProfileId, Rx } from '../core/models';
 import { ConfettiComponent } from './confetti.component';
+import { SeaComponent } from './sea.component';
 import { IconComponent } from './icon.component';
 
 /** Ejercicio recién terminado. `sets` son las series que se pueden deshacer desde aquí. */
 export interface Finished { p: ProfileId; rx: Rx; sets: number[]; }
 
 @Component({
-  selector: 'app-celebration', standalone: true, imports: [ConfettiComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-celebration', standalone: true, imports: [ConfettiComponent, IconComponent, SeaComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog #dialog [attr.data-p]="item().p" (close)="closed.emit(!undone)" aria-labelledby="cheer-title">
-      <app-confetti />
+      <app-confetti [hearts]="final()" />
+      @if (store.tripInfo().active) { <app-sea class="strip" [compact]="true" [names]="[store.name('mujer'), store.name('hombre')]" [near]="store.closeness()" /> }
       <div class="box">
         <p class="done"><span class="tick"><app-icon name="check" /></span>{{ exercise().name }}</p>
-        <h2 class="display" id="cheer-title">{{ title() }}</h2>
+        <h2 class="display" id="cheer-title" [attr.aria-label]="title()">@for (w of title().split(' '); track $index) { <span class="w" aria-hidden="true" [style.animation-delay.ms]="120 + $index * 110">{{ w }}</span> }</h2>
         <p class="text">{{ text() }}</p>
+        @if (mate()) { <p class="mate"><span class="beat" aria-hidden="true"></span>{{ mate() }}</p> }
 
         <div class="rate">
           <p id="cheer-rate">{{ stars() ? labels[stars() - 1] : '¿Cómo te salió?' }}</p>
@@ -48,17 +51,26 @@ export interface Finished { p: ProfileId; rx: Rx; sets: number[]; }
     .box { position: relative; min-height: 100%; width: min(620px, 100%); margin: 0 auto; padding: 28px 22px calc(18px + env(safe-area-inset-bottom)); display: grid; align-content: center; justify-items: center; gap: 18px; text-align: center }
     .done { display: flex; align-items: center; gap: 10px; font-weight: 700 }
     .tick { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--on); color: var(--c); animation: pop .6s .15s var(--out) both }
-    h2 { font-size: clamp(2.3rem, 10.5vw, 4.4rem); overflow-wrap: anywhere; animation: pop .7s .1s var(--out) both }
+    h2 { font-size: clamp(2.3rem, 10.5vw, 4.4rem); overflow-wrap: anywhere }
+    .w { display: inline-block; margin: 0 .12em; animation: word .7s var(--out) both }
+    @keyframes word { from { opacity: 0; transform: translateY(.6em) rotate(6deg) scale(.6) } 60% { transform: translateY(-.08em) scale(1.06) } }
+    .mate { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 99px; background: color-mix(in srgb, var(--on) 12%, transparent); font-weight: 650; animation: word .7s .9s var(--out) both }
+    .beat { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--on); animation: pulse 1.1s ease-in-out infinite }
+    @keyframes pulse { 50% { transform: scale(1.5); opacity: .5 } }
+    .strip { position: fixed; left: 0; right: 0; bottom: 0; height: 104px; pointer-events: none; mask-image: linear-gradient(transparent, #000 35%); animation: word 1s .6s var(--out) both }
     .text { max-width: 34ch; font-size: 1.2rem; font-weight: 600; line-height: 1.35; text-wrap: balance }
     .rate { display: grid; justify-items: center; gap: 4px; margin-top: 6px }
     .rate p { font-weight: 700 }
     .stars { display: flex }
-    .stars button { display: grid; place-items: center; width: 58px; height: 58px; animation: pop .5s var(--out) both }
+    .stars button { position: relative; display: grid; place-items: center; width: 58px; height: 58px; animation: pop .5s var(--out) both }
+    .stars .on::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 3px solid currentColor; animation: ring .6s var(--out) both; pointer-events: none }
+    @keyframes ring { from { transform: scale(.4); opacity: 1 } to { transform: scale(1.5); opacity: 0 } }
     svg { width: 44px; height: 44px; fill: transparent; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: transform .35s var(--out), fill .2s }
     .next svg, .tick svg { width: 100%; height: 100% }
     .stars button:hover svg { transform: scale(1.1) }
     .stars button:active svg { transform: scale(.85) }
-    .on svg { fill: currentColor; transform: scale(1.1) rotate(-6deg) }
+    .on svg { fill: currentColor; animation: spin .6s var(--out) both }
+    @keyframes spin { from { transform: scale(.6) rotate(-90deg) } to { transform: scale(1.1) rotate(-6deg) } }
     .rate .answer { min-height: 2.8em; max-width: 36ch; font-weight: 500 }
     .progress { display: grid; gap: 8px; width: 100% }
     .steps { display: flex; gap: 5px }
@@ -70,7 +82,9 @@ export interface Finished { p: ProfileId; rx: Rx; sets: number[]; }
     :focus-visible { outline-color: currentColor }
     @keyframes pop { from { transform: scale(0) rotate(-12deg); opacity: 0 } 60% { transform: scale(1.12) } }
     @keyframes fill { from { transform: scaleX(0) } }
-    @media (max-height: 700px) { .box { gap: 10px } .text { font-size: 1.05rem } .rate .answer { min-height: 1.45em } .next { min-height: 56px } }`
+    @media (min-height: 760px) { .box { padding-bottom: 112px } }
+    @media (max-height: 759px) { .strip { display: none } }
+    @media (max-height: 700px) { .box { gap: 10px } .mate { padding: 6px 12px; font-size: .95rem } .text { font-size: 1.05rem } .rate .answer { min-height: 1.45em } .next { min-height: 56px } }`
 })
 export class CelebrationComponent implements AfterViewInit {
   readonly store = inject(GymStore);
@@ -86,10 +100,20 @@ export class CelebrationComponent implements AfterViewInit {
   readonly exercise = computed(() => this.store.exercise(this.item().rx.ex));
   readonly steps = computed(() => this.store.steps(this.item().p, this.day(), this.store.today()));
   readonly count = computed(() => ({ done: this.steps().filter(Boolean).length, total: this.steps().length }));
-  private readonly seed = computed(() => this.store.today().getDate() * 3 + this.count().done);
-  private readonly final = computed(() => this.count().done === this.count().total);
-  readonly title = computed(() => cheerTitle(this.store.voice(this.item().p), this.seed(), this.final()));
-  readonly text = computed(() => cheerText(this.store.voice(this.item().p), this.seed(), this.final()));
+  readonly final = computed(() => this.count().done === this.count().total);
+  private readonly moment = computed<Moment>(() => {
+    const p = this.item().p, other = p === 'mujer' ? 'hombre' : 'mujer', ex = this.exercise();
+    const theirs = this.store.steps(other, this.day(), this.store.today());
+    return { v: this.store.voice(p), seed: this.store.today().getDate() * 7 + this.count().done, final: this.final(), muscle: ex.muscle, unit: ex.unit,
+      warm: this.item().rx.ex === this.day().stations[0]?.[p]?.ex && this.day().stations[0]?.kind === 'warm', done: this.count().done, total: this.count().total,
+      mate: this.store.me() === 'duo' ? undefined : { done: theirs.filter(Boolean).length, total: theirs.length } };
+  });
+  readonly title = computed(() => {
+    const m = this.moment(), half = Math.ceil(m.total / 2);
+    return !m.final && m.total > 3 && m.done === half ? `¡Mitad del camino, ${m.v.name}!` : cheerTitle(m);
+  });
+  readonly text = computed(() => cheerText(this.moment()));
+  readonly mate = computed(() => mateLine(this.moment()));
   readonly stars = computed(() => this.store.stars(this.item().p, this.item().rx, this.store.today()));
   readonly answer = computed(() => starAnswer(this.stars()));
 

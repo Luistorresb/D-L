@@ -12,7 +12,7 @@
         </button>
       }
     </div>
-    <p class="hello"><b>Hola, {{ hello().name }}.</b> {{ hello().text }}</p>
+    <p class="hello" aria-live="off"><b>Hola, {{ hello().name }}.</b> @for (t of [hello().text]; track t) { <span class="fade">{{ t }}</span> }</p>
     <div class="title">
       <h1 class="display">{{ day().title }}</h1>
       @if (store.streak() > 0) {
@@ -55,11 +55,13 @@
       </button>
     }
 
+    <app-dare />
+
     <section class="route">
       <div class="route-head">
         <div>
           <h2 class="display h2">El recorrido</h2>
-          <p class="muted">{{ day().stations.length }} estaciones, {{ shared() }} por turnos en el mismo equipo. Empiecen suave y, si un día están cansados, sáltense el refuerzo del final.</p>
+          <p class="muted">{{ day().stations.length }} estaciones, los dos hacen lo mismo, cada uno con su carga, y {{ shared() }} van por turnos en el mismo aparato. Empiecen suave y, si un día están cansados, sáltense el refuerzo del final.</p>
         </div>
         <button class="btn ghost" (click)="edit.emit()">Cambiar plan</button>
       </div>
@@ -72,7 +74,7 @@
                 <button class="shot" (click)="store.detail.set(store.exercise(station.mujer!.ex))" [attr.aria-label]="'Ver técnica de ' + store.exercise(station.mujer!.ex).name"><app-media [exercise]="store.exercise(station.mujer!.ex)" /></button>
                 <div class="body">
                   <h3>{{ store.exercise(station.mujer!.ex).name }}</h3>
-                  <p class="muted">{{ kindText(station) ? kindText(station) + ', por turnos' : 'Por turnos' }}</p>
+                  <p class="muted">{{ together(station) }}</p>
                   <div class="both">
                     @for (p of profiles; track p) {
                       <div class="rx" [attr.data-p]="p"><i class="dot"></i><span>{{ store.name(p) }}</span><b>{{ text(p, station[p]!) }}</b>
@@ -119,6 +121,7 @@
         <span class="words"><b class="display">San Andrés</b>{{ store.tripInfo().text }}</span>
       </button>
     }
+    <app-dare />
     <section class="rest-day">
       <div class="circles" aria-hidden="true"><i></i><i></i></div>
       <div>

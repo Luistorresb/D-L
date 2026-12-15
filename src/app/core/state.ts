@@ -1,6 +1,6 @@
 import { customExercise } from './custom';
 import { AppState, BodyLog, Mark, ProfileId, SetLog } from './models';
-import { PLAN_REV, RENAMED, defaultPlan } from './plan';
+import { PLAN_REV, RENAMED, defaultPlan, withStretch } from './plan';
 
 export const DEFAULT_GOALS: Record<ProfileId, string> = {
   mujer: 'Definir, con foco en glúteo y pierna',
@@ -19,7 +19,7 @@ export const markKey = (m: Omit<Mark, 'stars' | 'at'>): string => `${m.day}|${m.
 export const emptyState = (): AppState => ({
   version: 2, sessions: [], days: defaultPlan(), daysAt: 0,
   team: { names: { mujer: '', hombre: '' }, goals: { ...DEFAULT_GOALS } }, teamAt: 0,
-  custom: [], customAt: 0, body: [], marks: [], trip: { date: '' }, tripAt: 0
+  custom: [], customAt: 0, body: [], marks: [], trip: { date: '' }, tripAt: 0, dares: []
 });
 
 const renamed = (list: SetLog[]): SetLog[] => list.map(s => RENAMED[s.exercise] ? { ...s, exercise: RENAMED[s.exercise] } : s);
@@ -31,6 +31,7 @@ export function migrate(raw: unknown): AppState {
   if (data['version'] === 2) {
     const state = { ...base, ...data } as AppState;
     state.sessions = renamed(state.sessions);
+    if (state.daysAt > 0 && state.days.every(d => d.rev === 3)) state.days = withStretch(state.days);
     const current = state.daysAt > 0 && state.days.every(d => d.rev === PLAN_REV);
     return current ? state : { ...state, days: defaultPlan(state.legacy), daysAt: 0 };
   }
@@ -66,7 +67,8 @@ export function ahead(local: AppState, remote: AppState): boolean {
   return local.daysAt > remote.daysAt || local.teamAt > remote.teamAt || local.customAt > remote.customAt || local.tripAt > remote.tripAt
     || newer(local.sessions, remote.sessions, setKey, s => s.at ?? 0)
     || newer(local.body, remote.body, bodyKey, b => b.at)
-    || newer(local.marks, remote.marks, markKey, m => m.at);
+    || newer(local.marks, remote.marks, markKey, m => m.at)
+    || newer(local.dares, remote.dares, d => d.day, d => d.at);
 }
 
 /** Une los datos de dos celulares sin que uno borre lo que registró el otro. */
@@ -77,6 +79,7 @@ export function merge(local: AppState, remote: AppState): AppState {
     sessions: union(local.sessions, remote.sessions, setKey, s => s.at ?? 0).sort((x, y) => y.date.localeCompare(x.date)),
     body: union(local.body, remote.body, bodyKey, b => b.at).sort((x, y) => x.day.localeCompare(y.day)),
     marks: union(local.marks, remote.marks, markKey, m => m.at),
+    dares: union(local.dares, remote.dares, d => d.day, d => d.at),
     ...(untouched ? { days: defaultPlan(legacy), daysAt: 0 } : remote.daysAt > local.daysAt ? { days: remote.days, daysAt: remote.daysAt } : { days: local.days, daysAt: local.daysAt }),
     ...(remote.tripAt > local.tripAt ? { trip: remote.trip, tripAt: remote.tripAt } : { trip: local.trip, tripAt: local.tripAt }),
     ...(remote.teamAt > local.teamAt ? { team: remote.team, teamAt: remote.teamAt } : { team: local.team, teamAt: local.teamAt }),

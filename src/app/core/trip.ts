@@ -1,8 +1,8 @@
 import { Voice } from './cheers';
 
 export const PLACE = 'San Andrés';
-/** Mientras no pongan la fecha exacta, la cuenta va hasta el mes del viaje. */
-const MONTH = { start: '2027-01-01', end: '2027-01-31', name: 'enero' };
+/** Fecha del viaje si no la cambian en la app. */
+export const TRIP_DATE = '2027-01-13';
 const STAY_DAYS = 7;
 
 export interface TripInfo { active: boolean; days: number; there: boolean; unit: string; text: string; }
@@ -11,11 +11,10 @@ const at = (day: string): number => { const [y, m, d] = day.split('-').map(Numbe
 
 /** Cuánto falta para el viaje. `today` y `date` van como AAAA-MM-DD. */
 export function tripInfo(date: string, today: string): TripInfo {
-  const days = at(date || MONTH.start) - at(today);
-  const last = date ? at(date) + STAY_DAYS : at(MONTH.end);
+  const day = date || TRIP_DATE, days = at(day) - at(today), last = at(day) + STAY_DAYS;
   const word = days === 1 ? 'día' : 'días';
-  const there = !!date && days <= 0, text = there ? '¡Llegó el día!' : days > 0 ? `${days === 1 ? 'Falta' : 'Faltan'} ${days} ${word}` : '¡Es este mes!';
-  return { active: at(today) <= last, days: Math.max(0, days), there, text, unit: date ? `${word} para ${PLACE}` : `${word} para ${MONTH.name}` };
+  const there = days <= 0, text = there ? '¡Llegó el día!' : `${days === 1 ? 'Falta' : 'Faltan'} ${days} ${word}`;
+  return { active: at(today) <= last, days: Math.max(0, days), there, text, unit: `${word} para ${PLACE}` };
 }
 
 type Line = (v: Voice) => string;

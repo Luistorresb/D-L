@@ -1,19 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
-import { STARS, helloText } from '../core/cheers';
-import { isShared, kindText, rxText } from '../core/format';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, inject, output, signal } from '@angular/core';
+import { STARS, helloText, weekdayLine } from '../core/cheers';
+import { isShared, kindText, rxText, takesTurns } from '../core/format';
 import { GymStore } from '../core/gym-store';
-import { Exercise, PROFILES, ProfileId, Rx } from '../core/models';
+import { Exercise, PROFILES, ProfileId, Rx, Station } from '../core/models';
 import { WEEKDAYS } from '../core/plan';
 import { CelebrationComponent, Finished } from '../ui/celebration.component';
 import { ExerciseMediaComponent } from '../ui/exercise-media.component';
 import { IconComponent } from '../ui/icon.component';
+import { DareComponent } from '../ui/dare.component';
 import { SeaComponent } from '../ui/sea.component';
 
 @Component({
-  selector: 'app-today', standalone: true, imports: [CelebrationComponent, SeaComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-today', standalone: true, imports: [CelebrationComponent, DareComponent, SeaComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.component.html', styleUrl: './today.component.scss'
 })
-export class TodayComponent {
+export class TodayComponent implements OnDestroy {
   readonly store = inject(GymStore);
   readonly train = output<number>();
   readonly edit = output();
@@ -29,7 +30,12 @@ export class TodayComponent {
   readonly day = computed(() => this.store.days()[this.index()]);
   readonly date = computed(() => this.store.dateOf(this.index()));
   readonly isToday = computed(() => this.index() === this.store.todayIndex());
-  readonly shared = computed(() => this.day().stations.filter(isShared).length);
+  readonly shared = computed(() => this.day().stations.filter(s => this.turns(s)).length);
+  turns(s: Station): boolean { return !!s.mujer && takesTurns(s, this.store.exercise(s.mujer.ex)); }
+  together(s: Station): string {
+    const how = this.turns(s) ? 'por turnos' : 'al mismo tiempo', kind = kindText(s);
+    return kind ? `${kind}, ${how}` : how.charAt(0).toUpperCase() + how.slice(1);
+  }
   /** Mitad abierta del panel doble. */
   readonly open = signal<ProfileId | null>(null);
   readonly focus = signal<Record<ProfileId, number>>({ mujer: 0, hombre: 0 });
@@ -44,9 +50,12 @@ export class TodayComponent {
     return null;
   });
 
+  /** El saludo cambia solo cada 9 segundos. */
+  private readonly tick = signal(0);
+  private readonly ticker = setInterval(() => this.tick.update(n => n + 1), 9000);
   readonly hello = computed(() => {
     const me = this.store.me();
-    if (me === 'mujer' || me === 'hombre') return { name: this.store.name(me), text: helloText(this.store.voice(me), this.store.today().getDate()) };
+    if (me === 'mujer' || me === 'hombre') return { name: this.store.name(me), text: this.tick() % 3 === 1 ? weekdayLine(this.store.today()) : helloText(this.store.voice(me), this.store.today().getDate() + this.tick()) };
     return { name: `${this.store.name('mujer')} y ${this.store.name('hombre')}`, text: 'Juntos llegan más lejos. Vamos con toda.' };
   });
   /** Ejercicio recién terminado, con su celebración abierta. */
@@ -67,6 +76,8 @@ export class TodayComponent {
     const stars = this.stars(p, rx);
     return !this.isDone(p, rx) ? 'Marcar hecho' : stars ? '★'.repeat(stars) : 'Hecho';
   }
+
+  ngOnDestroy(): void { clearInterval(this.ticker); }
 
   pick(i: number): void { this.picked.set(i); this.open.set(null); this.focus.set({ mujer: 0, hombre: 0 }); }
   toggle(p: ProfileId): void { this.open.update(o => o === p ? null : p); }

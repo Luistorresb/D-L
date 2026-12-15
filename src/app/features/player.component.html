@@ -42,13 +42,34 @@
     </header>
 
     @if (station(); as s) {
+      @if (stretch(); as id) {
+        <div class="stage guide" [attr.data-p]="who() === 'duo' ? 'mujer' : who()">
+          @for (k of [s.id]; track k) { <app-stretch [exercise]="id" (finished)="stretchDone()" /> }
+        </div>
+      } @else {
       <div class="stage" [class.split]="people().length === 2 && !turns()" [class.finished]="turns() && stationDone()">
         @for (p of people(); track p) {
           <section class="panel" [attr.data-p]="p" [attr.data-state]="state(p)" [attr.aria-label]="store.name(p)">
             @switch (state(p)) {
               @case ('active') {
                 <div class="active">
-                  <button class="media" (click)="store.detail.set(ex(p))" [attr.aria-label]="'Ver técnica de ' + ex(p).name"><app-media [exercise]="ex(p)" /></button>
+                  <div class="stagebox">
+                    <button class="media" (click)="store.detail.set(ex(p))" [attr.aria-label]="'Ver técnica de ' + ex(p).name"><app-media [exercise]="ex(p)" /></button>
+                    @if (restLeft(p); as left) {
+                      <div class="nap">
+                        <app-cat [awake]="left <= 5" />
+                        <div class="nap-words">
+                          <p class="num nap-clock" role="timer">{{ clock(left) }}</p>
+                          <button class="nap-joke" (click)="nextJoke(p)" aria-label="Otra ocurrencia">@for (t of [restText(p)]; track t) { <span>{{ t }}</span> }</button>
+                        </div>
+                      </div>
+                    }
+                    @if (bang()[p]; as b) {
+                      @for (k of [b.key]; track k) {
+                        <p class="bang display" aria-hidden="true">{{ b.word }}@if (b.combo > 1) { <small>Combo ×{{ b.combo }}</small> }</p>
+                      }
+                    }
+                  </div>
                   <div class="main">
                     <div class="head">
                       <p class="name">{{ turns() ? 'Turno de ' + store.name(p) : store.name(p) }}</p>
@@ -127,6 +148,7 @@
           </section>
         }
       </div>
+      }
 
       <footer>
         <button class="icon-btn" [disabled]="at() === 0" (click)="go(at() - 1)" aria-label="Estación anterior"><app-icon name="left" /></button>

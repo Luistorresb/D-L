@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Voice } from './cheers';
+import { Voice, newsText } from './cheers';
 import { customExercise } from './custom';
 import { LIBRARY } from './library';
 import { AppState, BodyLog, Day, Exercise, PROFILES, ProfileId, Rx, SetLog, Team } from './models';
@@ -31,6 +31,8 @@ export class GymStore {
   readonly ready = signal(false);
   readonly loggedIn = signal(false);
   readonly me = signal<Me | null>(null);
+  /** Lo último que terminó la otra persona en su celular. */
+  readonly news = signal<{ p: ProfileId; text: string } | null>(null);
   readonly toast = signal('');
   readonly offline = signal(false);
   readonly today = signal(new Date());
@@ -183,6 +185,10 @@ export class GymStore {
     this.patch(s => { const days = structuredClone(s.days); fn(days); return { days, daysAt: Date.now() }; });
   }
   restorePlan(): void { this.patch(s => ({ days: defaultPlan(s.legacy), daysAt: Date.now() })); this.notify('Rutinas originales restauradas'); }
+  dareDone(day: string): boolean { return !!this.state().dares.find(d => d.day === day)?.done; }
+  saveDare(day: string, done: boolean): void {
+    this.patch(s => ({ dares: [{ day, done, at: Date.now() }, ...s.dares.filter(d => d.day !== day)] }));
+  }
   saveTrip(date: string): void { this.patch(() => ({ trip: { date }, tripAt: Date.now() })); }
   saveTeam(team: Team): void { this.patch(() => ({ team, teamAt: Date.now() })); }
   saveBody(entry: Omit<BodyLog, 'at'>): void {
@@ -262,7 +268,9 @@ export class GymStore {
       const row = await this.supabase.loadState(user);
       if (this.userId !== user) return false;
       const remote = row && migrate(row.payload);
+      const before = this.mateSteps();
       if (remote) this.state.set(merge(this.state(), remote));
+      this.announce(before);
       this.saveLocal();
       const old = (row?.payload as { version?: number } | undefined)?.version !== 2;
       this.seen = row?.stamp ?? null;
@@ -281,6 +289,23 @@ export class GymStore {
       this.syncing = false;
       if (this.pending) { this.pending = false; void this.sync(); }
     }
+  }
+
+  /** Ejercicios de hoy de la otra persona, si este celular es de uno solo. */
+  private mateSteps(): { p: ProfileId; done: boolean[] } | null {
+    const me = this.me();
+    if (me !== 'mujer' && me !== 'hombre') return null;
+    const p: ProfileId = me === 'mujer' ? 'hombre' : 'mujer';
+    return { p, done: this.steps(p, this.days()[this.todayIndex()], this.today()) };
+  }
+  private announce(before: { p: ProfileId; done: boolean[] } | null): void {
+    const after = this.mateSteps();
+    if (!before || !after || before.p !== after.p || before.done.length !== after.done.length) return;
+    const i = after.done.findIndex((d, k) => d && !before.done[k]);
+    if (i < 0) return;
+    const rx = this.days()[this.todayIndex()].stations.flatMap(s => s[after.p] ? [s[after.p]!] : [])[i];
+    const me: ProfileId = after.p === 'mujer' ? 'hombre' : 'mujer';
+    this.news.set({ p: after.p, text: newsText(this.voice(me), this.exercise(rx.ex).name, Date.now() >> 10) });
   }
 
   /** Con la app abierta, trae a los pocos segundos lo que marcó la otra persona. */

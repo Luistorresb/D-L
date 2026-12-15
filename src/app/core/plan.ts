@@ -1,10 +1,11 @@
 import { customExercise } from './custom';
 import { LIBRARY } from './library';
+import { STRETCH_MIN, isStretch } from './stretch';
 import { Day, ProfileId, PROFILES, Rx, Station } from './models';
 
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 /** Viaja dentro de cada día: un plan guardado sin esta marca se reemplaza por las rutinas originales reforzadas. */
-export const PLAN_REV = 2;
+export const PLAN_REV = 4;
 
 interface OldExercise { name: string; sets: number; reps: string; weight: string; rest: number; }
 export interface OldPlan { plans?: Record<ProfileId, string>[]; exercises?: Record<string, OldExercise[]>; }
@@ -32,29 +33,41 @@ export const ORIGINAL: Required<OldPlan> = {
 /** Nombres que cambiaron entre versiones: se unifican para no partir el historial. */
 export const RENAMED: Record<string, string> = { 'Prensa de pierna': 'Prensa inclinada', 'Sentadilla dividida': 'Sentadilla búlgara' };
 
-const rx = (ex: string, sets: number, min: number, max: number, kg = 0, rest = 60): Rx => ({ ex, sets, min, max, kg, rest });
+/** Lo que hace cada uno en un ejercicio compartido: mismo movimiento, dosis según su meta. */
+type Dose = { ex: string; mujer: Rx; hombre: Rx };
+const dose = (ex: string, a: Omit<Rx, 'ex'>, b: Omit<Rx, 'ex'>): Dose => ({ ex, mujer: { ex, ...a }, hombre: { ex, ...b } });
+const r = (sets: number, min: number, max: number, kg = 0, rest = 60): Omit<Rx, 'ex'> => ({ sets, min, max, kg, rest });
+const min = (m: number): Omit<Rx, 'ex'> => r(1, m, m);
 
-/** Cinco minutos suaves antes de cada rutina, cada uno en su máquina. */
-const WARM: Record<ProfileId, Rx> = { mujer: rx('eliptica', 1, 5, 5), hombre: rx('bicicleta', 1, 5, 5) };
+/** Estiramiento guiado al empezar y al terminar, igual para los dos. */
+const BEFORE = dose('estira-inicio', min(STRETCH_MIN.before), min(STRETCH_MIN.before));
+const AFTER = dose('estira-final', min(STRETCH_MIN.after), min(STRETCH_MIN.after));
 
-/** Ella: más glúteo, pierna y abdomen para definir. Él: abdomen y cardio para bajar de peso. */
-const PLUS: Record<ProfileId, Record<string, Rx[]>> = {
-  mujer: {
-    'Cuádriceps y glúteos': [rx('abduccion', 3, 15, 20, 25, 60), rx('plancha', 3, 20, 40, 0, 45)],
-    'Pecho, hombros y tríceps': [rx('crunch-inverso', 3, 12, 15, 0, 45), rx('escaladora', 1, 10, 10)],
-    'Femorales y glúteos': [rx('puente', 3, 10, 15, 0, 60), rx('elevacion-piernas', 3, 10, 15, 0, 45)],
-    'Espalda, hombros y brazos': [rx('curl-biceps', 3, 10, 12, 5, 60), rx('escaladora', 1, 10, 10)],
-    'Glúteos y cuádriceps': [rx('sumo', 3, 12, 15, 12, 60), rx('escaladora', 1, 10, 10)]
-  },
-  hombre: {
-    'Cuádriceps y glúteos': [rx('plancha', 3, 20, 40, 0, 45), rx('caminadora', 1, 15, 15)],
-    'Pecho, hombros y tríceps': [rx('crunch-inverso', 3, 12, 15, 0, 45), rx('caminadora', 1, 20, 20)],
-    'Espalda y bíceps': [rx('plancha', 3, 20, 40, 0, 45), rx('caminadora', 1, 20, 20)],
-    'Espalda, hombros y brazos': [rx('curl-biceps', 3, 10, 12, 8, 60), rx('caminadora', 1, 20, 20)],
-    'Femorales y pierna': [rx('elevacion-piernas', 3, 10, 15, 0, 45), rx('caminadora', 1, 20, 20)]
-  }
+/** Pone el estiramiento previo y el final a una semana que no los tenga, sin tocar lo demás. */
+export function withStretch(days: Day[]): Day[] {
+  return days.map((day, d): Day => {
+    const who = PROFILES.filter(p => day.stations.some(s => s[p]));
+    const station = (id: string, x: Dose, kind: Station['kind']): Station => ({ id, ...Object.fromEntries(who.map(p => [p, { ...x[p] }])), kind });
+    const rest = day.stations.filter(s => !isStretch((s.mujer ?? s.hombre)?.ex ?? ''));
+    return { ...day, rev: PLAN_REV, stations: who.length ? [station(`e${d}`, BEFORE, 'warm'), ...rest, station(`f${d}`, AFTER, 'cool')] : rest };
+  });
+}
+
+/** Cinco minutos suaves para arrancar juntos, cada uno en su máquina. */
+const WARM = dose('eliptica', min(5), min(5));
+
+/**
+ * Refuerzo del final, igual para los dos. Ella suma series de glúteo y abdomen para definir;
+ * él suma minutos de cardio para bajar de peso.
+ */
+const PLUS: Record<string, Dose[]> = {
+  'Cuádriceps y glúteos': [dose('abduccion', r(4, 15, 20, 25, 45), r(2, 15, 20, 30, 45)), dose('caminadora', min(10), min(20))],
+  'Pecho, hombros y tríceps': [dose('crunch-inverso', r(3, 12, 15, 0, 45), r(3, 12, 15, 0, 45)), dose('escaladora', min(10), min(15))],
+  'Femorales y glúteos': [dose('caminadora', min(10), min(20))],
+  'Espalda, hombros y brazos': [dose('curl-biceps', r(3, 10, 12, 5, 60), r(3, 10, 12, 8, 60)), dose('escaladora', min(10), min(15))],
+  'Glúteos y cuádriceps': [dose('caminadora', min(10), min(20))]
 };
-const PLUS_ANY: Record<ProfileId, Rx[]> = { mujer: [rx('crunch-inverso', 3, 12, 15, 0, 45)], hombre: [rx('caminadora', 1, 20, 20)] };
+const PLUS_ANY: Dose[] = [dose('crunch-inverso', r(3, 12, 15, 0, 45), r(3, 12, 15, 0, 45)), dose('caminadora', min(10), min(20))];
 
 function fromOld(e: OldExercise): Rx {
   const name = RENAMED[e.name] ?? e.name, reps = (String(e.reps).match(/\d+/g) ?? ['10']).map(Number);
@@ -65,35 +78,47 @@ function fromOld(e: OldExercise): Rx {
   };
 }
 
-const pair = (prefix: string, a: Rx[], b: Rx[], kind?: Station['kind']): Station[] =>
-  Array.from({ length: Math.max(a.length, b.length) }, (_, i) => ({ id: `${prefix}${i}`, ...(a[i] && { mujer: a[i] }), ...(b[i] && { hombre: b[i] }), ...(kind && { kind }) }));
-
-function title(day: Record<ProfileId, string>): string {
-  const names = [...new Set(PROFILES.map(p => day[p]).filter(n => n && n !== 'Descanso'))];
+function title(names: string[]): string {
   if (names.length < 2) return names[0] ?? 'Descanso';
   const [a, b] = names.map(n => n.split(/,| y /)[0]);
   return a === b ? a : `${a} y ${b.toLowerCase()}`;
 }
 
-/** Las rutinas que tenían guardadas (o las originales), intactas, entre un calentamiento y el refuerzo de cada uno. */
+/**
+ * Las rutinas que tenían guardadas (o las originales), con los mismos ejercicios para los dos cada día.
+ * Si ese día cada uno tenía una rutina distinta, se juntan las dos, intercaladas.
+ * Cada persona conserva sus series y pesos; si un ejercicio no era suyo, usa lo que tenga de ese ejercicio otro día.
+ */
 export function defaultPlan(saved?: unknown): Day[] {
   const mine = saved as OldPlan | undefined;
   const plans = Array.isArray(mine?.plans) && mine.plans.length === 7 ? mine.plans : ORIGINAL.plans;
   const exercises = mine?.exercises ?? ORIGINAL.exercises;
-  return plans.map((day, d): Day => {
-    const main = (p: ProfileId) => (exercises[day[p]] ?? []).map(fromOld);
-    const a = main('mujer'), b = main('hombre');
-    const plus = (p: ProfileId, list: Rx[]) => list.length ? (PLUS[p][day[p]] ?? PLUS_ANY[p]).filter(x => !list.some(y => y.ex === x.ex)).map(x => ({ ...x })) : [];
-    const warm = (p: ProfileId, list: Rx[]) => list.length ? [{ ...WARM[p] }] : [];
-    const focus = (p: ProfileId, list: Rx[]) => list.length ? day[p] : 'Descanso';
+  const routine = (name: string): Rx[] => name && name !== 'Descanso' ? (exercises[name] ?? []).map(fromOld) : [];
+  /** Lo que esa persona tiene de un ejercicio en cualquier día de su semana. */
+  const own = (p: ProfileId, ex: string): Rx | undefined => plans.flatMap(day => routine(day[p])).find(x => x.ex === ex);
+
+  return withStretch(plans.map((day, d): Day => {
+    const lists = PROFILES.map(p => routine(day[p]));
+    const who = PROFILES.filter((_, i) => lists[i].length);
+    if (!who.length) return { rev: PLAN_REV, title: 'Descanso', focus: { mujer: 'Descanso', hombre: 'Descanso' }, stations: [] };
+
+    const order: string[] = [];
+    for (let i = 0; i < Math.max(...lists.map(l => l.length)); i++) for (const l of lists) if (l[i] && !order.includes(l[i].ex)) order.push(l[i].ex);
+    const pick = (p: ProfileId, ex: string): Rx => ({ ...(lists[PROFILES.indexOf(p)].find(x => x.ex === ex) ?? own(p, ex) ?? lists.flat().find(x => x.ex === ex)!) });
+    const station = (id: string, make: (p: ProfileId) => Rx, kind?: Station['kind']): Station =>
+      ({ id, ...Object.fromEntries(who.map(p => [p, make(p)])), ...(kind && { kind }) });
+
+    const names = [...new Set(who.map(p => day[p]))];
+    const plus = (names.map(n => PLUS[n]).find(Boolean) ?? PLUS_ANY).filter(x => !order.includes(x.ex));
+    const name = title(names);
     return {
-      rev: PLAN_REV, title: title({ mujer: focus('mujer', a), hombre: focus('hombre', b) }),
-      focus: { mujer: focus('mujer', a), hombre: focus('hombre', b) },
+      rev: PLAN_REV, title: name,
+      focus: { mujer: who.includes('mujer') ? name : 'Descanso', hombre: who.includes('hombre') ? name : 'Descanso' },
       stations: [
-        ...pair(`c${d}-`, warm('mujer', a), warm('hombre', b), 'warm'),
-        ...pair(`r${d}-`, a, b),
-        ...pair(`p${d}-`, plus('mujer', a), plus('hombre', b), 'plus')
+        station(`c${d}`, p => ({ ...WARM[p] }), 'warm'),
+        ...order.map((ex, i) => station(`r${d}-${i}`, p => pick(p, ex))),
+        ...plus.map((x, i) => station(`p${d}-${i}`, p => ({ ...x[p] }), 'plus'))
       ]
     };
-  });
+  }));
 }

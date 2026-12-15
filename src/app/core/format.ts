@@ -12,7 +12,9 @@ export function rxText(rx: Rx, ex: Exercise, weight = rx.kg): string {
 }
 
 /** Etiqueta de las estaciones que se suman a la rutina original. */
-export const kindText = (s: Station): string => s.kind === 'warm' ? 'Calentamiento' : s.kind === 'plus' ? 'Refuerzo' : '';
+export const kindText = (s: Station): string => s.kind === 'warm' ? 'Calentamiento' : s.kind === 'plus' ? 'Refuerzo' : s.kind === 'cool' ? 'Vuelta a la calma' : '';
 
 export const isShared = (s: Station): boolean => !!s.mujer && !!s.hombre && s.mujer.ex === s.hombre.ex;
+/** Mismo aparato con pesas: se turnan. Cardio (cada uno en su máquina) o ejercicios en el piso: a la vez. */
+export const takesTurns = (s: Station, ex: Exercise): boolean => isShared(s) && ex.unit === 'reps' && ex.step > 0;
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

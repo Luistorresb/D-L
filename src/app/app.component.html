@@ -38,4 +38,5 @@
 }
 
 @if (store.detail(); as ex) { <app-exercise-sheet [exercise]="ex" /> }
+<app-news />
 <div class="toast" role="status" [class.on]="store.toast()">{{ store.toast() }}</div>

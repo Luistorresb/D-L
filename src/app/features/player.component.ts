@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { cheerText } from '../core/cheers';
-import { clock, isShared, kindText, num } from '../core/format';
+import { BANGS, cheerText, restLine, wakeLine } from '../core/cheers';
+import { clock, kindText, num, takesTurns } from '../core/format';
 import { GymStore } from '../core/gym-store';
 import { Exercise, PROFILES, ProfileId, Rx, Station } from '../core/models';
 import { CelebrationComponent, Finished } from '../ui/celebration.component';
+import { CatComponent } from '../ui/cat.component';
 import { ConfettiComponent } from '../ui/confetti.component';
 import { ExerciseMediaComponent } from '../ui/exercise-media.component';
+import { StretchComponent } from '../ui/stretch.component';
+import { isStretch } from '../core/stretch';
 import { IconComponent } from '../ui/icon.component';
 
 type Who = 'duo' | ProfileId;
@@ -14,7 +17,7 @@ interface Draft { value: number; kg: number; }
 
 /** Entrenamiento a pantalla completa: el color dominante dice de quién es el turno. */
 @Component({
-  selector: 'app-player', standalone: true, imports: [CelebrationComponent, ConfettiComponent, ExerciseMediaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-player', standalone: true, imports: [CelebrationComponent, CatComponent, ConfettiComponent, ExerciseMediaComponent, IconComponent, StretchComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player.component.html', styleUrl: './player.component.scss'
 })
 export class PlayerComponent implements OnInit, OnDestroy {
@@ -29,6 +32,10 @@ export class PlayerComponent implements OnInit, OnDestroy {
   readonly who = signal<Who>(this.store.me() ?? 'duo');
   /** Ejercicios recién terminados, en espera de su celebración. */
   readonly party = signal<Finished[]>([]);
+  /** Palabra que salta al guardar una serie, y el combo de series seguidas de cada uno. */
+  readonly bang = signal<Partial<Record<ProfileId, { word: string; combo: number; key: number }>>>({});
+  /** Número de ocurrencia de descanso que se muestra; cambia con cada descanso o al tocarla. */
+  readonly joke = signal<Partial<Record<ProfileId, number>>>({});
   readonly at = signal(0);
   readonly summary = signal(false);
   private readonly forced = signal<ProfileId | null>(null);
@@ -51,7 +58,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
     const s = this.station(), who = this.who();
     return PROFILES.filter(p => s?.[p] && (who === 'duo' || who === p));
   });
-  readonly turns = computed(() => this.people().length === 2 && isShared(this.station()!));
+  readonly turns = computed(() => this.people().length === 2 && takesTurns(this.station()!, this.store.exercise(this.station()!.mujer!.ex)));
   readonly turn = computed<ProfileId | null>(() => {
     if (!this.turns()) return null;
     const left = this.people().filter(p => this.nextSet(p) > 0), forced = this.forced();
@@ -60,6 +67,9 @@ export class PlayerComponent implements OnInit, OnDestroy {
     return left.reduce((a, b) => this.done(b) < this.done(a) ? b : a);
   });
   readonly stationDone = computed(() => this.people().every(p => this.nextSet(p) === 0));
+  /** Estiramiento guiado: una sola guía para los que estén en la estación. */
+  readonly stretch = computed(() => { const s = this.station(), rx = s?.mujer ?? s?.hombre; return rx && isStretch(rx.ex) && this.people().some(p => this.nextSet(p) > 0) ? rx.ex : null; });
+  stretchDone(): void { for (const p of this.people()) if (this.nextSet(p)) this.finish(p); }
   readonly isLast = computed(() => this.at() >= this.stations().length - 1);
 
   ngOnInit(): void {
@@ -138,6 +148,9 @@ export class PlayerComponent implements OnInit, OnDestroy {
     if (!this.drafts()[this.key(p)]) this.change(p, 'kg', kg);
     this.work.update(w => ({ ...w, [p]: undefined }));
     this.store.saveSet(p, rx, set, value, kg);
+    const combo = (this.bang()[p]?.combo ?? 0) + 1, key = Date.now();
+    this.bang.update(b => ({ ...b, [p]: { word: BANGS[Math.floor(Math.random() * BANGS.length)], combo, key } }));
+    this.joke.update(j => ({ ...j, [p]: (j[p] ?? Math.floor(Math.random() * 12)) + 1 }));
     this.restUntil.update(r => ({ ...r, [p]: this.nextSet(p) ? Date.now() + rx.rest * 1000 : undefined }));
     this.now.set(Date.now());
     this.forced.set(null);
@@ -187,6 +200,8 @@ export class PlayerComponent implements OnInit, OnDestroy {
   cancelWork(p: ProfileId): void { this.work.update(w => ({ ...w, [p]: undefined })); }
   skipRest(p: ProfileId): void { this.restUntil.update(r => ({ ...r, [p]: undefined })); }
   moreRest(p: ProfileId): void { this.restUntil.update(r => ({ ...r, [p]: (r[p] ?? Date.now()) + 30_000 })); }
+  restText(p: ProfileId): string { return this.restLeft(p) <= 5 ? wakeLine(this.joke()[p] ?? 0) : restLine(this.store.voice(p), this.joke()[p] ?? 0); }
+  nextJoke(p: ProfileId): void { this.joke.update(j => ({ ...j, [p]: (j[p] ?? 0) + 1 })); }
   takeTurn(p: ProfileId): void { if (this.state(p) === 'waiting') this.forced.set(p); }
 
   go(index: number): void {
@@ -232,7 +247,10 @@ export class PlayerComponent implements OnInit, OnDestroy {
   readonly minutes = computed(() => this.summary() ? Math.max(1, Math.round((Date.now() - this.startedAt) / 60_000)) : 0);
   readonly team = computed<readonly ProfileId[]>(() => { const who = this.who(); return who === 'duo' ? PROFILES : [who]; });
   readonly heading = computed(() => { const who = this.who(); return who === 'duo' ? 'Hecho, equipo' : `¡Bien hecho, ${this.store.name(who)}!`; });
-  farewell(p: ProfileId): string { return cheerText(this.store.voice(p), this.store.today().getDate(), this.totals(p).percent === 100); }
+  farewell(p: ProfileId): string {
+    const steps = this.store.steps(p, this.day(), this.store.today()), done = steps.filter(Boolean).length;
+    return cheerText({ v: this.store.voice(p), seed: this.store.today().getDate(), final: done === steps.length, muscle: '', unit: 'reps', warm: false, done, total: steps.length });
+  }
   totals(p: ProfileId): { sets: number; kilos: number; cardio: number; percent: number; stars: number } {
     let sets = 0, kilos = 0, cardio = 0;
     const marks = this.day().stations.map(s => s[p] ? this.store.stars(p, s[p]!, this.store.today()) : 0).filter(Boolean);
@@ -246,7 +264,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
         if (!log) continue;
         sets++;
         if (unit === 'reps') kilos += log.reps * log.weight;
-        if (unit === 'min') cardio += log.reps;
+        if (unit === 'min' && !isStretch(rx.ex)) cardio += log.reps;
       }
     }
     return { sets, kilos, cardio, stars, percent: this.store.progress(p, this.day(), this.store.today()) };

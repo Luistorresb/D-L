@@ -23,7 +23,7 @@ export interface Exercise {
 export interface Rx { ex: string; sets: number; min: number; max: number; kg: number; rest: number; }
 
 /** Mismo ejercicio para los dos = se turnan. Ejercicios distintos = cada uno lo suyo a la vez. */
-export interface Station { id: string; mujer?: Rx; hombre?: Rx; kind?: 'warm' | 'plus'; }
+export interface Station { id: string; mujer?: Rx; hombre?: Rx; kind?: 'warm' | 'plus' | 'cool'; }
 
 export interface Day { rev?: number; title: string; focus: Record<ProfileId, string>; stations: Station[]; }
 
@@ -51,6 +51,8 @@ export interface AppState {
   marks: Mark[];
   /** Fecha del viaje (AAAA-MM-DD), vacía hasta que la pongan. */
   trip: { date: string }; tripAt: number;
+  /** Retos en pareja del día que ya cumplieron. */
+  dares: { day: string; done: boolean; at: number }[];
   /** Plan de la primera versión, guardado por si se quiere consultar. */
   legacy?: unknown;
 }

@@ -12,12 +12,13 @@ import { WeekComponent } from './features/week.component';
 import { WhoComponent } from './features/who.component';
 import { ExerciseSheetComponent } from './ui/exercise-sheet.component';
 import { IconComponent, IconName } from './ui/icon.component';
+import { NewsComponent } from './ui/news.component';
 
 type Page = 'today' | 'week' | 'library' | 'progress' | 'team';
 
 @Component({
   selector: 'app-root', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AuthComponent, WhoComponent, TripComponent, TodayComponent, WeekComponent, LibraryComponent, ProgressComponent, TeamComponent, PlayerComponent, ExerciseSheetComponent, IconComponent],
+  imports: [AuthComponent, WhoComponent, TripComponent, NewsComponent, TodayComponent, WeekComponent, LibraryComponent, ProgressComponent, TeamComponent, PlayerComponent, ExerciseSheetComponent, IconComponent],
   templateUrl: './app.component.html', styleUrl: './app.component.scss'
 })
 export class AppComponent {

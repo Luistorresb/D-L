@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal, viewChild } from '@angular/core';
 import { GymStore } from '../core/gym-store';
 import { dayKey } from '../core/state';
-import { PLACE, flirt } from '../core/trip';
+import { PLACE, TRIP_DATE, flirt } from '../core/trip';
 import { IconComponent } from '../ui/icon.component';
 import { SeaComponent, skyNow } from '../ui/sea.component';
 
@@ -22,7 +22,7 @@ import { SeaComponent, skyNow } from '../ui/sea.component';
       <div class="bottom">
         @if (hasTraining()) { <button class="go" (click)="begin(dialog)">{{ begun() ? 'Seguir entrenando' : 'A ponernos firmes' }}<app-icon name="right" /></button> }
         <div class="links">
-          <label>{{ store.trip().date ? 'Viajamos el' : '¿Qué día viajan?' }}<input type="date" [min]="today()" [value]="store.trip().date" (change)="setDate($any($event.target).value)"></label>
+          <label>Viajamos el<input type="date" [min]="today()" [value]="store.trip().date || tripDate" (change)="setDate($any($event.target).value)"></label>
           <button (click)="dialog.close()">Ver el plan</button>
         </div>
       </div>
@@ -58,6 +58,7 @@ export class TripComponent implements AfterViewInit {
   /** `true` si quieren empezar a entrenar de una vez. */
   readonly closed = output<boolean>();
   readonly place = PLACE;
+  readonly tripDate = TRIP_DATE;
   readonly sky = skyNow();
   readonly info = this.store.tripInfo;
   readonly today = computed(() => dayKey(this.store.today()));

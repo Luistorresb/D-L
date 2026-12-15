@@ -7,15 +7,21 @@ import { ahead, emptyState, merge, migrate } from './core/state';
 const log = (over: Partial<SetLog>): SetLog => ({ date: '2026-12-14T15:00:00', profile: 'mujer', exercise: 'Hip thrust', set: 1, reps: 10, weight: 40, done: true, at: 1, ...over });
 
 describe('Rutinas', () => {
-  it('conserva intactas las originales, en el mismo orden', () => {
+  it('conserva todos los ejercicios originales de cada uno, con sus series, pesos y descansos', () => {
     const name = (id: string) => LIBRARY.find(e => e.id === id)!.name;
     defaultPlan().forEach((day, d) => {
       for (const p of PROFILES) {
-        const main = day.stations.filter(s => !s.kind && s[p]).map(s => s[p]!);
-        const before = ORIGINAL.exercises[ORIGINAL.plans[d][p]] ?? [];
-        expect(main.map(x => [name(x.ex), x.sets, x.kg, x.rest] as unknown)).toEqual(before.map(x => [RENAMED[x.name] ?? x.name, x.sets, parseFloat(x.weight), x.rest]));
+        const main = day.stations.filter(s => !s.kind && s[p]).map(s => [name(s[p]!.ex), s[p]!.sets, s[p]!.kg, s[p]!.rest]);
+        for (const x of ORIGINAL.exercises[ORIGINAL.plans[d][p]] ?? []) expect(main).withContext(`${day.title} ${p}`).toContain([RENAMED[x.name] ?? x.name, x.sets, parseFloat(x.weight), x.rest]);
       }
     });
+  });
+
+  it('pone los mismos ejercicios a los dos cada día', () => {
+    for (const day of defaultPlan()) for (const s of day.stations) {
+      expect(!!s.mujer).toBe(!!s.hombre);
+      if (s.mujer) expect(s.mujer.ex).withContext(day.title).toBe(s.hombre!.ex);
+    }
   });
 
   it('no repite un ejercicio el mismo día para la misma persona', () => {
@@ -39,6 +45,22 @@ describe('Rutinas', () => {
     expect(merge(emptyState(), state).days[0].stations.length).toBe(days[0].stations.length);
   });
 
+  it('empieza y termina cada día de entreno con estiramiento guiado para los dos', () => {
+    for (const day of defaultPlan().filter(d => d.stations.length)) {
+      const first = day.stations[0], last = day.stations[day.stations.length - 1];
+      expect(first.mujer?.ex ?? first.hombre?.ex).toBe('estira-inicio');
+      expect(last.mujer?.ex ?? last.hombre?.ex).toBe('estira-final');
+      expect(last.kind).toBe('cool');
+    }
+  });
+  it('agrega el estiramiento a una semana editada sin perder los cambios', () => {
+    const days = defaultPlan().map(d => ({ ...d, rev: 3, stations: d.stations.slice(1, -1) }));
+    days[1] = { ...days[1], title: 'Mi día' };
+    const state = migrate({ ...emptyState(), days, daysAt: 5 });
+    expect(state.days[1].title).toBe('Mi día');
+    expect(state.days[1].stations[0].mujer?.ex ?? state.days[1].stations[0].hombre?.ex).toBe('estira-inicio');
+    expect(state.daysAt).toBe(5);
+  });
   it('solo usa ejercicios que existen en la biblioteca', () => {
     const ids = new Set(LIBRARY.map(e => e.id));
     for (const day of defaultPlan()) for (const s of day.stations) for (const p of PROFILES) if (s[p]) expect(ids.has(s[p]!.ex)).withContext(s[p]!.ex).toBeTrue();
@@ -47,12 +69,12 @@ describe('Rutinas', () => {
 
 describe('Viaje', () => {
   it('cuenta hasta enero y luego hasta la fecha que pongan', () => {
-    expect(tripInfo('', '2026-12-14')).toEqual({ active: true, days: 18, there: false, unit: 'días para enero', text: 'Faltan 18 días' });
+    expect(tripInfo('', '2026-12-15')).toEqual({ active: true, days: 29, there: false, unit: 'días para San Andrés', text: 'Faltan 29 días' });
     expect(tripInfo('2027-01-09', '2027-01-08')).toEqual({ active: true, days: 1, there: false, unit: 'día para San Andrés', text: 'Falta 1 día' });
     expect(tripInfo('2027-01-09', '2027-01-09').there).toBeTrue();
     expect(tripInfo('2027-01-09', '2027-01-20').active).toBeFalse();
-    expect(tripInfo('', '2027-01-15').text).toBe('¡Es este mes!');
-    expect(tripInfo('', '2027-02-01').active).toBeFalse();
+    expect(tripInfo('', '2027-01-13').text).toBe('¡Llegó el día!');
+    expect(tripInfo('', '2027-01-21').active).toBeFalse();
   });
 });
 
@@ -67,6 +89,12 @@ describe('Datos', () => {
     const mark = { day: '2026-12-14', profile: 'hombre' as const, exercise: 'Hip thrust', stars: 2, at: 1 };
     const merged = merge({ ...emptyState(), marks: [mark] }, migrate({ ...emptyState(), marks: [{ ...mark, stars: 5, at: 2 }] }));
     expect(merged.marks.map(m => m.stars)).toEqual([5]);
+  });
+
+  it('une los retos en pareja de los dos celulares', () => {
+    const a = { ...emptyState(), dares: [{ day: '2026-12-15', done: true, at: 2 }] };
+    expect(merge(emptyState(), a).dares.length).toBe(1);
+    expect(ahead(a, emptyState())).toBeTrue();
   });
 
   it('sabe cuándo falta guardar algo en la nube', () => {

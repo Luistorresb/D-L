@@ -1,3 +1,4 @@
+import { STRETCHES } from './stretch';
 import { Exercise, Unit } from './models';
 
 const ex = (id: string, name: string, muscle: string, equipment: string, step: number, cues: string[], avoid: string, unit: Unit = 'reps'): Exercise =>
@@ -53,4 +54,4 @@ export const LIBRARY: Exercise[] = [
   ex('remo-maquina', 'Remo en máquina', 'Cardio', 'Ergómetro', 0, ['Empuja primero con las piernas.', 'Luego inclina el tronco y tira al abdomen.', 'Vuelve en orden inverso.'], 'Tirar solo con los brazos.', 'min'),
   ex('escaladora', 'Escaladora', 'Cardio', 'Máquina', 0, ['Apoya el pie completo en cada escalón.', 'Empuja con el talón para activar el glúteo.', 'Mantén la espalda recta.'], 'Apoyar el peso en las manos.', 'min'),
   ex('eliptica', 'Elíptica', 'Cardio', 'Máquina', 0, ['Espalda recta y mirada al frente.', 'Empuja y tira también con los brazos.', 'Sube la resistencia antes que la velocidad.'], 'Encorvarte sobre la máquina.', 'min')
-].map(e => ({ ...e, easier: EASIER[e.id] }));
+].map((e): Exercise => ({ ...e, easier: EASIER[e.id] })).concat(STRETCHES);
