@@ -12,7 +12,7 @@ export const QUICK: Quick[] = [
   { id: 'vamos', icon: '🔥', text: '¡Vamos con todo, tú puedes!', fx: 'fire' },
   { id: 'burger', icon: '🍔', text: '¿Vamos por unas hamburguesitas después?', fx: 'food' },
   { id: 'beso', icon: '😘', text: 'Un beso en plena serie', fx: 'heart' },
-  { id: 'amo', icon: '❤️', text: 'Te amo', fx: 'heart' },
+  { id: 'amo', icon: '❤️', text: 'Me encantas', fx: 'heart' },
   { id: 'ardes', icon: '💪', text: 'Estás que ardes', fx: 'fire' },
   { id: 'isla', icon: '🏝️', text: 'San Andrés nos espera', fx: 'sea' },
   { id: 'agua', icon: '💧', text: 'Hidrátate, mi amor', fx: 'sea' },
@@ -22,7 +22,7 @@ export const QUICK: Quick[] = [
 ];
 /** Respuestas rápidas al recibir un mensaje. */
 export const REPLIES = [
-  { icon: '❤️', text: 'Te amo más' }, { icon: '🥰', text: 'Me derrites' }, { icon: '🙌', text: '¡Sí, vamos!' }, { icon: '🔥', text: '¡Con todo!' }
+  { icon: '❤️', text: 'Me alegraste el día' }, { icon: '🥰', text: 'Me derrites' }, { icon: '🙌', text: '¡Sí, vamos!' }, { icon: '🔥', text: '¡Con todo!' }
 ];
 export const quickText = (q: Quick, to: ProfileId): string => typeof q.text === 'string' ? q.text : q.text[to];
 export const fxOf = (kind: string): Quick['fx'] => QUICK.find(q => q.id === kind)?.fx ?? (kind === 'reward' ? 'food' : kind === 'reply' ? 'heart' : 'rain');
