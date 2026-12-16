@@ -17,7 +17,7 @@
   <app-who />
 } @else {
   <header class="bar" [class.scrolled]="scrolled()">
-    <button class="logo display" (click)="go('today')" aria-label="D&L, ir a hoy"><i></i><i></i><span>D&amp;L</span></button>
+    <button class="logo display" (click)="go('today')" aria-label="GymApp, ir a hoy"><i></i><i></i><span>GymApp</span></button>
     <nav aria-label="Principal" [class.hide]="navHidden()" [class.with-fab]="store.me() !== 'duo'" [style.--i]="navIndex()">
       <span class="blob" aria-hidden="true"></span>
       @for (item of nav; track item.id) {

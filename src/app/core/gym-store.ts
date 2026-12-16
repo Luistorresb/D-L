@@ -71,7 +71,7 @@ export class GymStore {
   private refreshToday(): void { if (dayKey(new Date()) !== dayKey(this.today())) this.today.set(new Date()); }
 
   // --- Consultas -----------------------------------------------------------
-  name(p: ProfileId): string { return this.team().names[p] || (p === 'mujer' ? 'Ella' : 'Él'); }
+  name(p: ProfileId): string { return this.team().names[p] || (p === 'mujer' ? 'Integrante 1' : 'Integrante 2'); }
   voice(p: ProfileId): Voice { return { p, name: this.name(p), other: this.name(p === 'mujer' ? 'hombre' : 'mujer') }; }
   exercise(id: string): Exercise { return this.byId().get(id) ?? { ...customExercise(id), id }; }
   exerciseByName(name: string): Exercise | undefined { return this.byName().get(name); }
@@ -447,7 +447,7 @@ export class GymStore {
   }
   private seenNews(before: Set<string>): void {
     const seen = this.pings().find(x => before.has(x.id) && x.seen);
-    if (seen) this.notify(`${this.name(seen.to)} vio tu mensaje ❤️`);
+    if (seen) this.notify(`${this.name(seen.to)} vio tu mensaje 👍`);
   }
 
   /** Con la app abierta, trae a los pocos segundos lo que marcó la otra persona. */

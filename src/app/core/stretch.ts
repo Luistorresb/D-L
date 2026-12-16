@@ -10,9 +10,9 @@ export const BEFORE: Move[] = [
   { name: 'Balanceo de pierna derecha', secs: 30, pose: 'legs', how: 'Apóyate en algo firme. Balancea la pierna adelante y atrás, sin forzar, subiendo poco a poco.', fun: 'Patada de futbolista en cámara lenta.' },
   { name: 'Balanceo de pierna izquierda', secs: 30, pose: 'legs', how: 'Ahora la otra. Mismo movimiento suave, espalda recta.', fun: 'Que no se ponga celosa la otra pierna.' },
   { name: 'Sentadilla con pausa', secs: 40, pose: 'squat', how: 'Sin peso. Baja despacio, quédate dos segundos abajo con el pecho arriba y sube. Diez veces.', fun: 'Abajo, arriba... como el ánimo cuando ves al otro llegar.' },
-  { name: 'Zancada con giro', secs: 40, pose: 'twist', how: 'Da un paso largo adelante, baja la rodilla de atrás y gira el tronco hacia la pierna de adelante. Alterna lados.', fun: 'Gira y busca la mirada de tu pareja. Es parte del ejercicio.' },
+  { name: 'Zancada con giro', secs: 40, pose: 'twist', how: 'Da un paso largo adelante, baja la rodilla de atrás y gira el tronco hacia la pierna de adelante. Alterna lados.', fun: 'Gira y busca a tu compañero de equipo. Es parte del ejercicio.' },
   { name: 'Puente de glúteo', secs: 30, pose: 'floor', how: 'Boca arriba, rodillas dobladas. Sube la cadera apretando glúteos, aguanta un segundo y baja. Doce veces.', fun: 'Glúteos encendidos: ya pueden empezar los de verdad.' },
-  { name: 'Choque de manos', secs: 10, pose: 'breathe', how: 'Párense frente a frente, respiren hondo y choquen las manos. Listos para entrenar.', fun: '¡Equipo D&L en la cancha!' }
+  { name: 'Choque de manos', secs: 10, pose: 'breathe', how: 'Párense frente a frente, respiren hondo y choquen las manos. Listos para entrenar.', fun: '¡Equipo GymApp en la cancha!' }
 ];
 
 /** Al terminar: estiramiento quieto y respiración, para soltar y recuperarse. */
@@ -24,7 +24,7 @@ export const AFTER: Move[] = [
   { name: 'Mariposa', secs: 30, pose: 'floor', how: 'Sentado, junta las plantas de los pies y deja caer las rodillas hacia los lados. Espalda recta.', fun: 'Aletea suave. Alanita haría esto mejor, pero vas bien.' },
   { name: 'Pecho y hombros', secs: 30, pose: 'side', how: 'Entrelaza las manos detrás de la espalda, abre el pecho y lleva los hombros atrás y abajo.', fun: 'Pose de foto en la playa: pecho arriba, mirada al horizonte.' },
   { name: 'Postura del niño', secs: 40, pose: 'breathe', how: 'De rodillas, siéntate en los talones y lleva los brazos estirados al frente, con la frente al piso.', fun: 'Descanso total. Respira como si oyeras el mar.' },
-  { name: 'Abrazo de equipo', secs: 10, pose: 'breathe', how: 'Respiren hondo tres veces y dense un abrazo. Hoy cumplieron juntos.', fun: 'Lo más bonito de la rutina va al final.' }
+  { name: 'Cierre de equipo', secs: 10, pose: 'breathe', how: 'Respiren hondo tres veces y choquen los puños. Hoy cumplieron juntos.', fun: 'Rutina cerrada: así se termina en equipo.' }
 ];
 
 const minutes = (moves: Move[]) => Math.max(1, Math.round(moves.reduce((a, m) => a + m.secs, 0) / 60));

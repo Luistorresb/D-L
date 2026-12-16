@@ -22,7 +22,7 @@ interface Bit { x: number; y: number; vx: number; vy: number; life: number; size
   styles: `:host { display: block; overflow: hidden } canvas { display: block; width: 100%; height: 100%; touch-action: pan-y }`
 })
 export class SeaComponent implements AfterViewInit, OnDestroy {
-  /** Nombre de ella y de él. */
+  /** Nombres de los dos integrantes. */
   readonly names = input.required<[string, string]>();
   /** 0 = lejos, 1 = juntos. */
   readonly near = input(0);
@@ -99,7 +99,7 @@ export class SeaComponent implements AfterViewInit, OnDestroy {
     if (this.still) return;
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = heart ? 60 + Math.random() * 90 : 110 + Math.random() * 170;
-      this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, size: heart ? 8 + Math.random() * 10 : 2 + Math.random() * 4, heart, color: heart ? (i % 2 ? PINK : '#ff5d8f') : '#f2fffc' });
+      this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, size: heart ? 8 + Math.random() * 10 : 2 + Math.random() * 4, heart, color: heart ? (i % 2 ? '#ffcf3f' : '#ffe08a') : '#f2fffc' });
     }
   }
 
@@ -235,11 +235,11 @@ export class SeaComponent implements AfterViewInit, OnDestroy {
     ctx.lineCap = 'butt';
   }
 
+  /** Estrella de cinco puntas: la chispa del equipo. */
   private heart(x: number, y: number, s: number): void {
     const { ctx } = this;
-    ctx.beginPath(); ctx.moveTo(x, y + s * .8);
-    ctx.bezierCurveTo(x - s * 1.3, y - s * .1, x - s * .6, y - s, x, y - s * .25);
-    ctx.bezierCurveTo(x + s * .6, y - s, x + s * 1.3, y - s * .1, x, y + s * .8);
-    ctx.fill();
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) { const r = k % 2 ? s * .45 : s, a = -Math.PI / 2 + k * Math.PI / 5; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
   }
 }

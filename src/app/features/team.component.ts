@@ -16,9 +16,9 @@ import { IconComponent } from '../ui/icon.component';
         <div class="cards">
           @for (p of profiles; track p) {
             <fieldset [attr.data-p]="p">
-              <legend class="sr">{{ p === 'mujer' ? 'Ella' : 'Él' }}</legend>
+              <legend class="sr">{{ p === 'mujer' ? 'Integrante 1' : 'Integrante 2' }}</legend>
               <span class="letter display" aria-hidden="true">{{ (team.names[p] || (p === 'mujer' ? 'E' : 'É')).charAt(0) }}</span>
-              <label>{{ p === 'mujer' ? 'Nombre de ella' : 'Nombre de él' }}<input [name]="'n' + p" [(ngModel)]="team.names[p]" maxlength="24" autocomplete="off" required></label>
+              <label>{{ p === 'mujer' ? 'Nombre del integrante 1' : 'Nombre del integrante 2' }}<input [name]="'n' + p" [(ngModel)]="team.names[p]" maxlength="24" autocomplete="off" required></label>
               <label>Meta<input [name]="'g' + p" [(ngModel)]="team.goals[p]" maxlength="60" autocomplete="off"></label>
             </fieldset>
           }

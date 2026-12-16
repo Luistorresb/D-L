@@ -11,7 +11,7 @@ import { FlameComponent } from './flame.component';
 const PET_LINES: string[][] = [
   ['Miau… me pongo triste sin llama. ¡Enciéndanla hoy!', 'Snif. Un entrenito y vuelvo a ronronear.', 'Les guardo la cobijita hasta que vuelvan a entrenar.'],
   ['¡Prrr! Así se empieza.', 'Miau, sigan así y me pongo moño.', '¿Me dan un coco? Me lo gané animando.', 'Ronroneo oficial de equipo 🐾'],
-  ['¡Mi moño brilla por ustedes!', 'Prrr… qué pareja tan constante.', 'Miau miau: ¡a la hoguera vamos!', 'Hoy me siento muy orgullosa.'],
+  ['¡Mi moño brilla por ustedes!', 'Prrr… qué equipo tan constante.', 'Miau miau: ¡a la hoguera vamos!', 'Hoy me siento muy orgullosa.'],
   ['Gafas puestas: modo playa 😎', '¡San Andrés nos espera, miau!', 'Prrr, esto ya es una hoguera.', 'Voy empacando el bloqueador.'],
   ['Su majestad Alanita aprueba este gym 👑', '¡Volcán! Nadie nos para, miau.', 'Prrr real. Sigan así, campeones.', 'Corona puesta. Ustedes son leyenda.']
 ];
@@ -70,7 +70,7 @@ const PET_LINES: string[][] = [
             <p class="tag">Alanita</p>
             @for (k of [line()]; track k) { <p class="bubble" aria-live="polite">{{ line() || mood() }}</p> }
             <div class="meter" role="img" [attr.aria-label]="'Ánimo ' + catLevel() + ' de 4'">
-              @for (i of [1, 2, 3, 4]; track i) { <i [class.on]="catLevel() >= i">♥</i> }
+              @for (i of [1, 2, 3, 4]; track i) { <i [class.on]="catLevel() >= i">★</i> }
             </div>
             <small class="muted">Tócala para mimarla · {{ pets() }} {{ pets() === 1 ? 'mimo' : 'mimos' }}</small>
           </div>
@@ -281,7 +281,7 @@ export class GameComponent {
   readonly todayCount = computed(() => this.profiles.filter(p => this.store.trained(p, this.store.today())).length);
   readonly embers = Array.from({ length: 9 }, (_, i) => ({ x: Math.round(Math.sin(i * 2.3) * 46), d: +(i * .37).toFixed(2), t: +(1.8 + (i % 4) * .45).toFixed(2) }));
   readonly rays = Array.from({ length: 12 }, (_, i) => i * 30);
-  readonly hearts = ['💗', '💖', '🐾', '💕', '✨', '💗'].map((e, i) => ({ e, x: (i - 2.5) * 22, d: i * .07 }));
+  readonly hearts = ['⭐', '🐾', '✨', '⚡', '🐾', '⭐'].map((e, i) => ({ e, x: (i - 2.5) * 22, d: i * .07 }));
   readonly burst = signal(0);
   readonly heat = signal(0);
   readonly combo = signal(0);
@@ -306,7 +306,7 @@ export class GameComponent {
   readonly duelText = computed(() => {
     const d = this.duel(), [a, b] = [this.store.name('mujer'), this.store.name('hombre')];
     if (!d.mujer && !d.hombre) return 'Nadie ha hecho series hoy. ¿Quién arranca?';
-    if (d.mujer === d.hombre) return `Empate a ${d.mujer} series. ¡Qué pareja tan pareja!`;
+    if (d.mujer === d.hombre) return `Empate a ${d.mujer} series. ¡Qué equipo tan parejo!`;
     const [win, lose] = d.mujer > d.hombre ? [a, b] : [b, a];
     return `${win} va ganando por ${Math.abs(d.mujer - d.hombre)}. ${lose}, ¡a remontar!`;
   });
@@ -332,7 +332,7 @@ export class GameComponent {
     clearTimeout(this.comboTimer);
     this.comboTimer = window.setTimeout(() => { this.combo.set(0); this.heat.set(0); }, 1200);
   }
-  /** Tocar a Alanita: maúlla, salta, suelta corazones y dice algo. */
+  /** Tocar a Alanita: maúlla, salta, suelta estrellas y dice algo. */
   pet(): void {
     this.purr.set(Date.now());
     this.pets.update(n => n + 1);

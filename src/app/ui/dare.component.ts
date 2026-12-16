@@ -5,13 +5,13 @@ import { dayKey } from '../core/state';
 import { ConfettiComponent } from './confetti.component';
 import { IconComponent } from './icon.component';
 
-/** Reto en pareja del día: cambia cada día y, al cumplirlo, queda guardado para los dos. */
+/** Reto de equipo del día: cambia cada día y, al cumplirlo, queda guardado para los dos. */
 @Component({
   selector: 'app-dare', standalone: true, imports: [ConfettiComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="dare" [class.done]="done()" aria-labelledby="dare-title">
       @if (party()) { <app-confetti [hearts]="true" /> }
-      <p class="kicker" id="dare-title"><span class="dots" aria-hidden="true"><i data-p="mujer"></i><i data-p="hombre"></i></span>Reto en pareja de hoy</p>
+      <p class="kicker" id="dare-title"><span class="dots" aria-hidden="true"><i data-p="mujer"></i><i data-p="hombre"></i></span>Reto de equipo de hoy</p>
       <p class="text">{{ dare() }}</p>
       @if (done()) {
         <p class="ok" role="status"><app-icon name="check" />¡Reto cumplido! Así se hace equipo.</p>

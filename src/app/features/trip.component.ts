@@ -5,7 +5,7 @@ import { PLACE, TRIP_DATE, flirt } from '../core/trip';
 import { IconComponent } from '../ui/icon.component';
 import { SeaComponent, skyNow } from '../ui/sea.component';
 
-/** La postal del viaje: cuenta regresiva, mar para tocar y un mensaje coqueto distinto en cada toque. */
+/** La postal del viaje: cuenta regresiva, mar para tocar y un mensaje de ánimo distinto en cada toque. */
 @Component({
   selector: 'app-trip', standalone: true, imports: [SeaComponent, IconComponent], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -17,7 +17,7 @@ import { SeaComponent, skyNow } from '../ui/sea.component';
         <div class="say" role="status">
           @for (text of [message()]; track text) { <p>{{ text }}</p> }
         </div>
-        <button class="again" (click)="more()">Dime otra cosa bonita</button>
+        <button class="again" (click)="more()">Dame otro empujón</button>
       </div>
       <div class="bottom">
         @if (hasTraining()) { <button class="go" (click)="begin(dialog)">{{ begun() ? 'Seguir entrenando' : 'A ponernos firmes' }}<app-icon name="right" /></button> }

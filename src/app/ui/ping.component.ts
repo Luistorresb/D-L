@@ -20,7 +20,7 @@ import { Sound, play } from '../core/sound';
             <div class="replies" role="group" aria-label="Responder">
               @for (r of replies; track r.text) { <button (click)="reply(r.icon + ' ' + r.text)"><span aria-hidden="true">{{ r.icon }}</span>{{ r.text }}</button> }
             </div>
-            <button class="close" (click)="close()">{{ more() ? 'Ver el siguiente (' + more() + ')' : 'Cerrar con un beso 😘' }}</button>
+            <button class="close" (click)="close()">{{ more() ? 'Ver el siguiente (' + more() + ')' : 'Cerrar 👊' }}</button>
           </div>
         </div>
       }
@@ -63,7 +63,7 @@ export class PingComponent {
     const p = this.ping();
     if (!p) return '';
     if (p.kind === 'reward') return '🎁';
-    return this.lead() || (QUICK.find(q => q.id === p.kind)?.icon ?? '💌');
+    return this.lead() || (QUICK.find(q => q.id === p.kind)?.icon ?? '💬');
   });
   /** Emoji con que empieza el mensaje, si lo tiene: se muestra en grande y no se repite en el texto. */
   private readonly lead = computed(() => {
@@ -78,7 +78,7 @@ export class PingComponent {
       const p = this.ping();
       if (!p) return;
       untracked(() => {
-        const sounds: Record<string, Sound> = { gata: 'meow', beso: 'kiss', isla: 'waves', agua: 'waves', reward: 'fanfare', vamos: 'boom', ardes: 'boom' };
+        const sounds: Record<string, Sound> = { gata: 'meow', beso: 'pop', isla: 'waves', agua: 'waves', reward: 'fanfare', vamos: 'boom', ardes: 'boom' };
         play(sounds[p.kind] ?? 'chime');
         navigator.vibrate?.([80, 60, 80, 60, 160]);
       });

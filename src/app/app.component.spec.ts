@@ -91,7 +91,7 @@ describe('Datos', () => {
     expect(merged.marks.map(m => m.stars)).toEqual([5]);
   });
 
-  it('une los retos en pareja de los dos celulares', () => {
+  it('une los retos de equipo de los dos celulares', () => {
     const a = { ...emptyState(), dares: [{ day: '2026-12-15', done: true, at: 2 }] };
     expect(merge(emptyState(), a).dares.length).toBe(1);
     expect(ahead(a, emptyState())).toBeTrue();

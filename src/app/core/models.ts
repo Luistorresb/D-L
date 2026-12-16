@@ -58,7 +58,7 @@ export interface AppState {
   marks: Mark[];
   /** Fecha del viaje (AAAA-MM-DD), vacía hasta que la pongan. */
   trip: { date: string }; tripAt: number;
-  /** Retos en pareja del día que ya cumplieron. */
+  /** Retos de equipo del día que ya cumplieron. */
   dares: { day: string; done: boolean; at: number }[];
   pings: Ping[];
   rewards: Reward[];

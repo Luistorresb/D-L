@@ -10,7 +10,7 @@ import { play, soundOn, toggleSound } from '../core/sound';
   host: { '[class.up]': 'training()' },
   template: `
     @if (to(); as to) {
-      <button class="fab" [attr.data-p]="to" (click)="open.set(true)" [attr.aria-label]="'Mandarle algo a ' + store.name(to)"><span aria-hidden="true">💌</span></button>
+      <button class="fab" [attr.data-p]="to" (click)="open.set(true)" [attr.aria-label]="'Mandarle algo a ' + store.name(to)"><span aria-hidden="true">💬</span></button>
       @if (open()) {
         <div class="back" (click)="open.set(false)"></div>
         <section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="'Mensajes para ' + store.name(to)" [attr.data-p]="to">
@@ -94,7 +94,7 @@ export class SendComponent {
   custom(): void {
     const t = this.draft().trim();
     if (!t) return;
-    this.go('text', t, '💌');
+    this.go('text', t, '💬');
     this.draft.set('');
   }
   private go(kind: string, text: string, icon: string): void {
