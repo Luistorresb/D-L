@@ -1,3 +1,11 @@
+.rest-pick { display: grid; gap: 12px; margin-bottom: 18px; padding: 16px; border-radius: 22px; background: var(--paper); box-shadow: var(--lift); }
+.rest-pick .muted { margin-top: 6px; font-size: .9rem; max-width: 60ch; }
+.rest-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.rest-days button { min-height: 44px; border-radius: 14px; font-weight: 700; font-size: .85rem; background: var(--ground); color: var(--ink); transition: background .25s, color .25s, transform .25s var(--spring); }
+.rest-days button:active { transform: scale(.94); }
+.rest-days button.on { background: var(--ink); color: var(--on-ink); box-shadow: 0 8px 20px -10px var(--ink); }
+@media (min-width: 900px) { .rest-pick { grid-template-columns: 1fr auto; align-items: center; } .rest-days { width: 460px; } }
+
 .days { display: flex; gap: 8px; margin: 0 -20px; padding: 4px 20px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
 .days::-webkit-scrollbar { display: none; }
 .days button { flex: 0 0 158px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 168px; padding: 16px; border-radius: 22px; background: var(--paper); box-shadow: var(--lift); text-align: left; transition: flex .5s var(--out), background .25s, color .25s; }

@@ -93,7 +93,7 @@ const FINAL: Line[] = [
   () => 'Rutina completa. Hidrátate, come bien y descansa: mañana se sigue.',
   v => `Todo hecho. ${v.other} y tú suman un día más para el equipo.`,
   v => `Terminaste todo. Ve y choca los cinco con ${v.other}.`,
-  v => `Trabajo cumplido. ${mate(v)} ${v.other} cuenta contigo mañana también.`,
+  v => `Trabajo cumplido. Mañana ${v.other} cuenta contigo otra vez.`,
   v => `Hoy ganaste tú. Descansa, come rico y compártelo con ${v.other}.`,
   () => 'Rutina completa. San Andrés se acerca, y tú llegas cada día más firme.'
 ];

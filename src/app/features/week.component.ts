@@ -27,7 +27,7 @@ export class WeekComponent {
   pick(i: number): void { this.index.set(i); this.editing.set(null); }
   text(rx: Rx): string { return rxText(rx, this.store.exercise(rx.ex)); }
   muscles(i: number): string[] {
-    return [...new Set(this.store.days()[i].stations.flatMap(s => PROFILES.flatMap(p => s[p] ? [this.store.exercise(s[p]!.ex).muscle] : [])))].slice(0, 3);
+    return [...new Set(this.store.days()[i].stations.filter(s => !s.kind).flatMap(s => PROFILES.flatMap(p => s[p] ? [this.store.exercise(s[p]!.ex).muscle] : [])))].slice(0, 3);
   }
   fields(rx: Rx): { key: Field; label: string; step: number }[] {
     const ex = this.store.exercise(rx.ex), unit = { reps: 'Reps', seg: 'Segundos', min: 'Minutos' }[ex.unit];
@@ -84,6 +84,10 @@ export class WeekComponent {
   swap(select: HTMLSelectElement): void {
     const other = Number(select.value), from = this.index();
     if (select.value === '' || other === from) return;
+    select.value = '';
+    // Mover el descanso es elegir otro día de descanso: las sesiones se reacomodan en orden.
+    const rest = this.store.restDay();
+    if (from === rest || other === rest) { this.store.setRest(from === rest ? other : from); this.pick(other); return; }
     this.store.updateDays(days => { [days[from], days[other]] = [days[other], days[from]]; });
     select.value = '';
     this.store.notify(`${WEEKDAYS[from]} y ${WEEKDAYS[other].toLowerCase()} intercambiados`);

@@ -15,6 +15,8 @@ export interface Exercise {
   cues: string[];
   avoid: string;
   custom?: boolean;
+  /** Fotos de otro ejercicio (su id); vacío = sin fotos. Si falta, usa las suyas. */
+  photo?: string;
   /** Ejercicio parecido y más llevadero, por si este incomoda. */
   easier?: string;
 }
@@ -51,7 +53,10 @@ export interface Team { names: Record<ProfileId, string>; goals: Record<ProfileI
 export interface AppState {
   version: 2;
   sessions: SetLog[];
+  /** Semana base: las 6 sesiones en orden y el día de descanso al final. */
   days: Day[]; daysAt: number;
+  /** Día de descanso elegido (0 = lunes … 6 = domingo): las sesiones se reacomodan alrededor. */
+  rest: number; restAt: number;
   team: Team; teamAt: number;
   custom: Exercise[]; customAt: number;
   body: BodyLog[];

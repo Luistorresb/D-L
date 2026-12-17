@@ -2,7 +2,7 @@
 
 - **App publicada:** https://luistorresb.github.io/D-L/
 - **Repositorio:** github.com/luistorresb/D-L (rama `main`)
-- **Último commit:** `90aa858`: video en la app y llama/Alanita rediseñadas
+- **Último commit:** `b57df17`: la app se llama GymApp; contexto de equipo, no de pareja
 - **Proyecto local:** `C:\Users\consusalud\Desktop\gymapp` (Angular 18)
 - **Datos:** Supabase, tabla `gymduo_state`. Una cuenta compartida; cada celular elige "¿Quién eres?".
 
@@ -30,6 +30,13 @@ npx ng deploy --base-href=/D-L/
 ```
 
 Otra opción es descomprimir el .zip del Escritorio, ejecutar `npm install` y publicar desde ahí.
+
+## Cambio a GymApp (commit b57df17, 16 de diciembre de 2026)
+- La app ahora se llama **GymApp**.
+- Todo el tono pasó de pareja a equipo. Salieron los mensajes románticos, besos, piropos, la carta de amor y "mi amor".
+- Ahora los mensajes, retos, premios, castigos y logros son de equipo y amigos. Alanita es la mascota del equipo.
+- Los corazones se cambiaron por estrellas. En la configuración del equipo dice "Integrante 1" e "Integrante 2".
+- Para volver a la versión anterior, la de pareja, usar la marca `version-2026-12-16`.
 
 ## Cómo publicar
 

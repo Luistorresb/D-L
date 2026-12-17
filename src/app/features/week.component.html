@@ -4,6 +4,18 @@
     <p>Elijan un día para cambiar ejercicios, series o pesos. Todo se guarda solo.</p>
   </div></div>
 
+  <section class="rest-pick" aria-labelledby="rest-title">
+    <div>
+      <p class="tag" id="rest-title">Día de descanso</p>
+      <p class="muted">Elijan el día que descansan: las 6 sesiones se reacomodan solas, en el mismo orden, sin perder ninguna.</p>
+    </div>
+    <div class="rest-days" role="radiogroup" aria-labelledby="rest-title">
+      @for (name of weekdays; track name; let i = $index) {
+        <button role="radio" [attr.aria-checked]="store.restDay() === i" [class.on]="store.restDay() === i" (click)="store.setRest(i)">{{ name.slice(0, 3) }}</button>
+      }
+    </div>
+  </section>
+
   <div class="days" role="group" aria-label="Días">
     @for (name of weekdays; track name; let i = $index) {
       <button [class.on]="index() === i" [class.rest]="!store.days()[i].stations.length" [attr.aria-pressed]="index() === i" (click)="pick(i)">

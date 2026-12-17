@@ -27,7 +27,7 @@ import { IconComponent } from '../ui/icon.component';
       </form>
       @if (!setup()) {
         <section class="more">
-          <button class="btn ghost" (click)="restore()"><app-icon name="undo" />Restaurar las rutinas originales</button>
+          <button class="btn ghost" (click)="restore()"><app-icon name="undo" />Restaurar el plan de hipertrofia</button>
           <button class="btn ghost" (click)="store.logout()"><app-icon name="logout" />Cerrar sesión</button>
         </section>
       }
@@ -58,6 +58,6 @@ export class TeamComponent implements OnInit {
     this.store.notify('Equipo guardado');
   }
   restore(): void {
-    if (confirm('¿Volver a las rutinas originales con su refuerzo? Se pierden los cambios que hicieron en la semana. El historial se conserva.')) this.store.restorePlan();
+    if (confirm('¿Volver al plan de hipertrofia de 6 días? Se pierden los cambios que hicieron en la semana. El historial y el día de descanso se conservan.')) this.store.restorePlan();
   }
 }

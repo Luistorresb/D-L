@@ -3,7 +3,7 @@ import { Voice, newsText } from './cheers';
 import { customExercise } from './custom';
 import { LIBRARY } from './library';
 import { AppState, BodyLog, Day, Exercise, PROFILES, ProfileId, Reward, Rx, SetLog, Team } from './models';
-import { defaultPlan } from './plan';
+import { DEFAULT_REST, WEEKDAYS, arrange, defaultPlan, unarrange } from './plan';
 import { ahead, dayKey, emptyState, markKey, merge, migrate, setKey } from './state';
 import { tripInfo } from './trip';
 import { DEFAULT_REWARDS } from './fun';
@@ -41,7 +41,10 @@ export class GymStore {
   /** Ejercicio abierto en la ficha con la demostración. */
   readonly detail = signal<Exercise | null>(null);
 
-  readonly days = computed(() => this.state().days);
+  /** Día de descanso elegido (0 = lunes … 6 = domingo). */
+  readonly restDay = computed(() => this.state().rest ?? DEFAULT_REST);
+  /** La semana como se ve: las 6 sesiones en orden alrededor del día de descanso. */
+  readonly days = computed(() => arrange(this.state().days, this.restDay()));
   readonly team = computed(() => this.state().team);
   readonly body = computed(() => this.state().body);
   readonly trip = computed(() => this.state().trip);
@@ -313,9 +316,19 @@ export class GymStore {
     this.patch(s => ({ sessions: [log, ...s.sessions.filter(x => setKey(x) !== key)] }));
   }
   updateDays(fn: (days: Day[]) => void): void {
-    this.patch(s => { const days = structuredClone(s.days); fn(days); return { days, daysAt: Date.now() }; });
+    this.patch(s => {
+      const rest = s.rest ?? DEFAULT_REST, view = arrange(structuredClone(s.days), rest);
+      fn(view);
+      return { days: unarrange(view, rest), daysAt: Date.now() };
+    });
   }
-  restorePlan(): void { this.patch(s => ({ days: defaultPlan(s.legacy), daysAt: Date.now() })); this.notify('Rutinas originales restauradas'); }
+  /** Cambia el día de descanso: las 6 sesiones se reacomodan solas, en el mismo orden. */
+  setRest(day: number): void {
+    if (day === this.restDay()) return;
+    this.patch(() => ({ rest: day, restAt: Date.now() }));
+    this.notify(`Descanso el ${WEEKDAYS[day].toLowerCase()}: la semana se reacomodó`);
+  }
+  restorePlan(): void { this.patch(() => ({ days: defaultPlan(), daysAt: Date.now() })); this.notify('Plan de hipertrofia restaurado'); }
   dareDone(day: string): boolean { return !!this.state().dares.find(d => d.day === day)?.done; }
   saveDare(day: string, done: boolean): void {
     this.patch(s => ({ dares: [{ day, done, at: Date.now() }, ...s.dares.filter(d => d.day !== day)] }));

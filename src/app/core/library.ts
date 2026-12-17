@@ -9,7 +9,15 @@ export const MUSCLES = ['Glúteos', 'Cuádriceps', 'Femorales', 'Pantorrillas', 
 /** Alternativa más cómoda de cada ejercicio. */
 const EASIER: Record<string, string> = {
   sentadilla: 'prensa', prensa: 'extension-pierna', 'hip-thrust': 'jalon-cadera', bulgara: 'goblet', zancadas: 'goblet', rumano: 'jalon-cadera', patada: 'patada-suelo',
-  'press-banca': 'flexiones', 'remo-barra': 'remo-sentado', plancha: 'crunch-inverso', 'elevacion-piernas': 'crunch-inverso', escaladora: 'eliptica', caminadora: 'bicicleta', eliptica: 'bicicleta'
+  'press-banca': 'flexiones', 'remo-barra': 'remo-sentado', dominadas: 'jalon-pecho', fondos: 'flexiones', 'elevacion-colgado': 'elevacion-piernas', 'remo-apoyado': 'remo-sentado', 'press-inclinado-maquina': 'flexiones', plancha: 'crunch-inverso', 'elevacion-piernas': 'crunch-inverso', escaladora: 'eliptica', caminadora: 'bicicleta', eliptica: 'bicicleta'
+};
+
+/** Fotos de otro ejercicio casi igual; vacío = todavía sin fotos. */
+const PHOTO: Record<string, string> = {
+  'curl-ez': 'curl-biceps', 'jalon-neutro': 'jalon-pecho',
+  ...Object.fromEntries(['press-inclinado-mancuernas', 'aperturas', 'triceps-cabeza', 'dominadas', 'remo-mancuerna', 'pullover-polea', 'curl-martillo',
+    'curl-femoral-sentado', 'press-hombro-mancuernas', 'press-inclinado-maquina', 'fondos', 'laterales-polea', 'elevacion-colgado', 'remo-apoyado',
+    'pajaro', 'curl-inclinado', 'curl-muneca', 'curl-muneca-inverso', 'pantorrilla-sentado', 'pallof'].map(id => [id, '']))
 };
 
 /** Cada ejercicio tiene dos fotos en public/exercises: `<id>-0.webp` (inicio) y `<id>-1.webp` (final). */
@@ -53,5 +61,28 @@ export const LIBRARY: Exercise[] = [
   ex('bicicleta', 'Bicicleta', 'Cardio', 'Bicicleta estática', 0, ['Ajusta el sillín a la altura de la cadera.', 'Alterna un minuto fuerte y uno suave.', 'Pedalea sin balancear la cadera.'], 'Poner tanta resistencia que duela la rodilla.', 'min'),
   ex('remo-maquina', 'Remo en máquina', 'Cardio', 'Ergómetro', 0, ['Empuja primero con las piernas.', 'Luego inclina el tronco y tira al abdomen.', 'Vuelve en orden inverso.'], 'Tirar solo con los brazos.', 'min'),
   ex('escaladora', 'Escaladora', 'Cardio', 'Máquina', 0, ['Apoya el pie completo en cada escalón.', 'Empuja con el talón para activar el glúteo.', 'Mantén la espalda recta.'], 'Apoyar el peso en las manos.', 'min'),
-  ex('eliptica', 'Elíptica', 'Cardio', 'Máquina', 0, ['Espalda recta y mirada al frente.', 'Empuja y tira también con los brazos.', 'Sube la resistencia antes que la velocidad.'], 'Encorvarte sobre la máquina.', 'min')
-].map((e): Exercise => ({ ...e, easier: EASIER[e.id] })).concat(STRETCHES);
+  ex('eliptica', 'Elíptica', 'Cardio', 'Máquina', 0, ['Espalda recta y mirada al frente.', 'Empuja y tira también con los brazos.', 'Sube la resistencia antes que la velocidad.'], 'Encorvarte sobre la máquina.', 'min'),
+  // Plan de hipertrofia: sin fotos propias todavía (se muestra la inicial y se puede agregar video).
+  ex('press-inclinado-mancuernas', 'Press inclinado con mancuernas', 'Pecho', 'Mancuernas y banco a 30°', 2, ['Banco a unos 30°, escápulas juntas y apoyadas.', 'Baja las mancuernas a los lados del pecho alto hasta sentir el estiramiento.', 'Empuja hacia arriba y un poco hacia adentro sin chocarlas.'], 'Subir el banco a más de 45°: pasa a ser ejercicio de hombro.'),
+  ex('aperturas', 'Aperturas en máquina', 'Pecho', 'Pec deck o poleas', 2.5, ['Codos ligeramente doblados y fijos.', 'Abre hasta sentir el pecho estirado, sin pasar la línea del hombro.', 'Cierra apretando el pecho un segundo.'], 'Doblar y estirar los codos: se vuelve un press.'),
+  ex('triceps-cabeza', 'Extensión de tríceps sobre la cabeza', 'Brazos', 'Polea con cuerda', 2.5, ['De espaldas a la polea, cuerda detrás de la cabeza.', 'Codos apuntando al frente y quietos.', 'Estira los brazos por completo y baja lento hasta estirar el tríceps.'], 'Abrir los codos o arquear la espalda baja.'),
+  ex('dominadas', 'Dominadas', 'Espalda', 'Barra fija (o asistida)', 0, ['Agarre un poco más ancho que los hombros.', 'Sube llevando los codos hacia los bolsillos y el pecho hacia la barra.', 'Baja completo y controlado hasta estirar los brazos.'], 'Balancearse o hacer medio recorrido.'),
+  ex('remo-mancuerna', 'Remo con mancuerna a una mano', 'Espalda', 'Mancuerna y banco', 2, ['Mano y rodilla apoyadas en el banco, espalda plana.', 'Lleva el codo hacia la cadera, pegado al cuerpo.', 'Baja hasta estirar el dorsal sin girar el tronco.'], 'Girar el tronco para subir más peso.'),
+  ex('pullover-polea', 'Jalón con brazos rectos', 'Espalda', 'Polea alta con barra o cuerda', 2.5, ['De pie, tronco un poco inclinado y brazos casi rectos.', 'Lleva la barra hasta los muslos usando la espalda.', 'Sube lento hasta sentir el dorsal estirado.'], 'Doblar los codos: trabaja el tríceps en vez del dorsal.'),
+  ex('curl-ez', 'Curl con barra EZ', 'Brazos', 'Barra EZ', 2.5, ['Codos pegados al cuerpo y quietos.', 'Sube sin balancear el tronco.', 'Baja en 2 o 3 segundos hasta estirar.'], 'Mover los codos hacia adelante o usar impulso.'),
+  ex('curl-martillo', 'Curl martillo', 'Brazos', 'Mancuernas', 1, ['Palmas mirándose entre sí todo el recorrido.', 'Sube sin mover los codos.', 'Baja controlado. Trabaja braquial y antebrazo.'], 'Balancear el tronco.'),
+  ex('curl-femoral-sentado', 'Curl femoral sentado', 'Femorales', 'Máquina', 2.5, ['Rodilla alineada con el eje de la máquina y muslo bien sujeto.', 'Lleva los talones hacia abajo y atrás.', 'Vuelve lento hasta estirar casi por completo.'], 'Levantar la cadera del asiento.'),
+  ex('press-hombro-mancuernas', 'Press de hombro con mancuernas', 'Hombros', 'Mancuernas y banco', 2, ['Sentado con respaldo vertical, abdomen firme.', 'Mancuernas a la altura de las orejas, codos un poco adelante.', 'Empuja hasta casi estirar y baja controlado.'], 'Arquear la espalda baja para empujar.'),
+  ex('press-inclinado-maquina', 'Press inclinado en máquina', 'Pecho', 'Máquina', 5, ['Ajusta el asiento para que las manijas queden a la altura del pecho alto.', 'Escápulas juntas contra el respaldo.', 'Empuja sin bloquear los codos y vuelve lento.'], 'Despegar los hombros del respaldo.'),
+  ex('fondos', 'Fondos en paralelas', 'Pecho', 'Paralelas (o máquina asistida)', 0, ['Tronco un poco inclinado hacia adelante.', 'Baja hasta que los hombros queden a la altura de los codos.', 'Sube empujando sin bloquear los codos.'], 'Bajar de más si molesta el hombro.'),
+  ex('laterales-polea', 'Elevaciones laterales en polea', 'Hombros', 'Polea baja', 1, ['De lado a la polea, cable por delante del cuerpo.', 'Sube el brazo hasta la línea del hombro, codo apenas flexionado.', 'Baja lento: la polea mantiene la tensión todo el recorrido.'], 'Subir los hombros hacia las orejas.'),
+  ex('elevacion-colgado', 'Elevación de piernas colgado', 'Abdomen', 'Barra fija', 0, ['Cuélgate con los hombros activos.', 'Sube las rodillas o las piernas enrollando la pelvis.', 'Baja lento, sin balancearte.'], 'Balancear las piernas para subir.'),
+  ex('remo-apoyado', 'Remo con pecho apoyado', 'Espalda', 'Máquina o barra T con apoyo', 2.5, ['Pecho pegado al apoyo todo el tiempo.', 'Tira llevando los codos atrás y junta las escápulas.', 'Aguanta un segundo y baja hasta estirar.'], 'Despegar el pecho del apoyo para usar impulso.'),
+  ex('jalon-neutro', 'Jalón con agarre neutro', 'Espalda', 'Polea alta con agarre cerrado', 2.5, ['Palmas mirándose entre sí, pecho arriba.', 'Baja el agarre hasta el pecho llevando los codos abajo.', 'Sube lento hasta estirar los brazos.'], 'Echarse muy atrás para bajar más peso.'),
+  ex('pajaro', 'Pájaro en máquina', 'Hombros', 'Pec deck invertido', 2.5, ['Pecho contra el respaldo, brazos casi rectos.', 'Abre hacia atrás hasta la línea del cuerpo.', 'Vuelve lento. Trabaja el deltoide posterior.'], 'Juntar las escápulas con fuerza: pasa el trabajo a la espalda.'),
+  ex('curl-inclinado', 'Curl inclinado con mancuernas', 'Brazos', 'Mancuernas y banco a 45°', 1, ['Recostado en el banco, brazos colgando hacia atrás.', 'Sube sin adelantar los codos.', 'Baja hasta estirar el bíceps por completo.'], 'Adelantar los hombros al subir.'),
+  ex('curl-muneca', 'Curl de muñeca', 'Brazos', 'Barra o mancuernas', 1, ['Antebrazos apoyados en el banco, palmas arriba.', 'Deja bajar la barra hasta los dedos.', 'Sube flexionando la muñeca al máximo. Trabaja el antebrazo.'], 'Mover los codos o el antebrazo.'),
+  ex('curl-muneca-inverso', 'Curl de muñeca inverso', 'Brazos', 'Barra o mancuernas', 1, ['Antebrazos apoyados, palmas hacia abajo.', 'Sube el dorso de la mano todo lo posible.', 'Baja lento. Trabaja los extensores del antebrazo.'], 'Usar demasiado peso y perder el recorrido.'),
+  ex('pantorrilla-sentado', 'Elevación de talones sentado', 'Pantorrillas', 'Máquina sentado', 2.5, ['Rodillas a 90° bajo el apoyo.', 'Baja el talón hasta estirar y aguanta un segundo.', 'Sube lo más alto posible. Trabaja el sóleo.'], 'Rebotar abajo.'),
+  ex('pallof', 'Pallof press', 'Abdomen', 'Polea a la altura del pecho', 1, ['De lado a la polea, agarre en el pecho y pies al ancho de los hombros.', 'Estira los brazos al frente sin dejar que el cable te gire.', 'Aguanta un segundo y vuelve. Repite del otro lado.'], 'Girar el tronco hacia la polea.'),
+].map((e): Exercise => ({ ...e, easier: EASIER[e.id], ...(PHOTO[e.id] !== undefined && { photo: PHOTO[e.id] }) })).concat(STRETCHES);

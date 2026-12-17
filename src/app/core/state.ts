@@ -1,6 +1,6 @@
 import { customExercise } from './custom';
 import { AppState, BodyLog, Mark, ProfileId, SetLog } from './models';
-import { PLAN_REV, RENAMED, defaultPlan, withStretch } from './plan';
+import { DEFAULT_REST, PLAN_REV, RENAMED, defaultPlan } from './plan';
 
 export const DEFAULT_GOALS: Record<ProfileId, string> = {
   mujer: 'Definir, con foco en glúteo y pierna',
@@ -17,7 +17,7 @@ const bodyKey = (b: BodyLog): string => `${b.day}|${b.profile}`;
 export const markKey = (m: Omit<Mark, 'stars' | 'at'>): string => `${m.day}|${m.profile}|${m.exercise}`;
 
 export const emptyState = (): AppState => ({
-  version: 2, sessions: [], days: defaultPlan(), daysAt: 0,
+  version: 2, sessions: [], days: defaultPlan(), daysAt: 0, rest: DEFAULT_REST, restAt: 0,
   team: { names: { mujer: '', hombre: '' }, goals: { ...DEFAULT_GOALS } }, teamAt: 0,
   custom: [], customAt: 0, body: [], marks: [], trip: { date: '' }, tripAt: 0, dares: [], pings: [], rewards: [], spends: [], videos: []
 });
@@ -31,9 +31,8 @@ export function migrate(raw: unknown): AppState {
   if (data['version'] === 2) {
     const state = { ...base, ...data } as AppState;
     state.sessions = renamed(state.sessions);
-    if (state.daysAt > 0 && state.days.every(d => d.rev === 3)) state.days = withStretch(state.days);
     const current = state.daysAt > 0 && state.days.every(d => d.rev === PLAN_REV);
-    return current ? state : { ...state, days: defaultPlan(state.legacy), daysAt: 0 };
+    return current ? state : { ...state, days: defaultPlan(), daysAt: 0 };
   }
   if (Array.isArray(data['sessions'])) base.sessions = renamed(data['sessions']);
   const names = data['names'];
@@ -45,7 +44,6 @@ export function migrate(raw: unknown): AppState {
   const own = data['exercises']?.['Rutina personalizada'];
   if (Array.isArray(own) && own.length) { base.custom = own.map((e: { name: string }) => customExercise(e.name)); base.customAt = 1; }
   if (data['plans'] || data['exercises']) base.legacy = { plans: data['plans'], exercises: data['exercises'], goals };
-  base.days = defaultPlan(base.legacy);
   return base;
 }
 
@@ -64,7 +62,7 @@ export function ahead(local: AppState, remote: AppState): boolean {
     const there = new Map(b.map(x => [key(x), at(x)]));
     return a.some(x => (there.get(key(x)) ?? -1) < at(x));
   };
-  return local.daysAt > remote.daysAt || local.teamAt > remote.teamAt || local.customAt > remote.customAt || local.tripAt > remote.tripAt
+  return local.daysAt > remote.daysAt || local.teamAt > remote.teamAt || local.customAt > remote.customAt || local.tripAt > remote.tripAt || (local.restAt ?? 0) > (remote.restAt ?? 0)
     || newer(local.sessions, remote.sessions, setKey, s => s.at ?? 0)
     || newer(local.body, remote.body, bodyKey, b => b.at)
     || newer(local.marks, remote.marks, markKey, m => m.at)
@@ -89,7 +87,8 @@ export function merge(local: AppState, remote: AppState): AppState {
     rewards: union(local.rewards ?? [], remote.rewards ?? [], r => r.id, r => r.at),
     spends: union(local.spends ?? [], remote.spends ?? [], r => r.id, r => r.at),
     videos: union(local.videos ?? [], remote.videos ?? [], v => v.ex, v => v.at),
-    ...(untouched ? { days: defaultPlan(legacy), daysAt: 0 } : remote.daysAt > local.daysAt ? { days: remote.days, daysAt: remote.daysAt } : { days: local.days, daysAt: local.daysAt }),
+    ...(untouched ? { days: defaultPlan(), daysAt: 0 } : remote.daysAt > local.daysAt ? { days: remote.days, daysAt: remote.daysAt } : { days: local.days, daysAt: local.daysAt }),
+    ...((remote.restAt ?? 0) > (local.restAt ?? 0) ? { rest: remote.rest, restAt: remote.restAt } : { rest: local.rest ?? DEFAULT_REST, restAt: local.restAt ?? 0 }),
     ...(remote.tripAt > local.tripAt ? { trip: remote.trip, tripAt: remote.tripAt } : { trip: local.trip, tripAt: local.tripAt }),
     ...(remote.teamAt > local.teamAt ? { team: remote.team, teamAt: remote.teamAt } : { team: local.team, teamAt: local.teamAt }),
     ...(remote.customAt > local.customAt ? { custom: remote.custom, customAt: remote.customAt } : { custom: local.custom, customAt: local.customAt }),

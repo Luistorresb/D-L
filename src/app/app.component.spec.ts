@@ -1,24 +1,24 @@
 import { LIBRARY } from './core/library';
-import { PROFILES, SetLog } from './core/models';
-import { ORIGINAL, RENAMED, defaultPlan } from './core/plan';
+import { Day, PROFILES, SetLog } from './core/models';
+import { arrange, defaultPlan, unarrange } from './core/plan';
 import { tripInfo } from './core/trip';
 import { ahead, emptyState, merge, migrate } from './core/state';
 
 const log = (over: Partial<SetLog>): SetLog => ({ date: '2026-12-14T15:00:00', profile: 'mujer', exercise: 'Hip thrust', set: 1, reps: 10, weight: 40, done: true, at: 1, ...over });
 
 describe('Rutinas', () => {
-  it('conserva todos los ejercicios originales de cada uno, con sus series, pesos y descansos', () => {
-    const name = (id: string) => LIBRARY.find(e => e.id === id)!.name;
-    defaultPlan().forEach((day, d) => {
-      for (const p of PROFILES) {
-        const main = day.stations.filter(s => !s.kind && s[p]).map(s => [name(s[p]!.ex), s[p]!.sets, s[p]!.kg, s[p]!.rest]);
-        for (const x of ORIGINAL.exercises[ORIGINAL.plans[d][p]] ?? []) expect(main).withContext(`${day.title} ${p}`).toContain([RENAMED[x.name] ?? x.name, x.sets, parseFloat(x.weight), x.rest]);
-      }
-    });
+  const muscle = (id: string) => LIBRARY.find(e => e.id === id)!.muscle;
+
+  it('tiene 6 sesiones y un día de descanso al final', () => {
+    const plan = defaultPlan();
+    expect(plan.length).toBe(7);
+    expect(plan.slice(0, 6).every(d => d.stations.length > 0)).toBeTrue();
+    expect(plan[6].stations.length).toBe(0);
   });
 
-  it('pone los mismos ejercicios a los dos cada día', () => {
+  it('pone los mismos ejercicios a los dos, salvo el cardio extra de uno', () => {
     for (const day of defaultPlan()) for (const s of day.stations) {
+      if (s.kind === 'plus') continue;
       expect(!!s.mujer).toBe(!!s.hombre);
       if (s.mujer) expect(s.mujer.ex).withContext(day.title).toBe(s.hombre!.ex);
     }
@@ -31,18 +31,52 @@ describe('Rutinas', () => {
     }
   });
 
-  it('recupera las rutinas que ya tenían guardadas, también en un celular nuevo', () => {
-    const legacy = { plans: ORIGINAL.plans.map((x, i) => i ? x : { mujer: 'Espalda y bíceps', hombre: 'Descanso' }), exercises: ORIGINAL.exercises };
-    const remote = migrate({ ...emptyState(), days: [{ title: 'x', focus: { mujer: '', hombre: '' }, stations: [] }], daysAt: 9, legacy });
-    const monday = merge(emptyState(), remote).days[0];
-    expect(monday.title).toBe('Espalda y bíceps');
-    expect(monday.stations.every(s => !s.hombre)).toBeTrue();
+  it('dos sesiones seguidas no comparten músculos grandes ni abdomen, con cualquier día de descanso', () => {
+    const big = ['Pecho', 'Espalda', 'Cuádriceps', 'Femorales', 'Glúteos', 'Abdomen'];
+    const main = (d: Day) => new Set(d.stations.filter(s => !s.kind).map(s => muscle(s.mujer!.ex)).filter(m => big.includes(m)));
+    for (let rest = 0; rest < 7; rest++) {
+      const week = arrange(defaultPlan(), rest), training = [...week, ...week].filter(d => d.stations.length);
+      for (let i = 0; i < 6; i++) {
+        const a = main(training[i]), b = main(training[i + 1]);
+        expect([...a].filter(m => b.has(m))).withContext(`${training[i].title} → ${training[i + 1].title}`).toEqual([]);
+      }
+    }
+  });
+
+  it('cada músculo grande se entrena dos veces por semana', () => {
+    // La sentadilla y la búlgara también trabajan fuerte el glúteo.
+    const hits = (ex: string, m: string) => muscle(ex) === m || (m === 'Glúteos' && ['sentadilla', 'bulgara'].includes(ex));
+    for (const m of ['Pecho', 'Espalda', 'Cuádriceps', 'Femorales', 'Glúteos', 'Hombros', 'Brazos', 'Pantorrillas']) {
+      const days = defaultPlan().filter(d => d.stations.some(s => !s.kind && hits(s.mujer!.ex, m))).length;
+      expect(days).withContext(m).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('reacomoda las 6 sesiones en orden alrededor del día de descanso, sin perder ninguna', () => {
+    const base = defaultPlan();
+    for (let rest = 0; rest < 7; rest++) {
+      const week = arrange(base, rest);
+      expect(week[rest].title).toBe('Descanso');
+      expect(week.filter((_, d) => d !== rest).map(d => d.title)).toEqual(base.slice(0, 6).map(d => d.title));
+      expect(unarrange(week, rest)).toEqual(base);
+    }
+  });
+
+  it('reemplaza un plan viejo por el plan nuevo', () => {
+    const days = defaultPlan().map(d => ({ ...d, rev: 4 }));
+    expect(migrate({ ...emptyState(), days, daysAt: 9 }).daysAt).toBe(0);
   });
 
   it('respeta los cambios hechos en la semana', () => {
     const days = defaultPlan(); days[0].stations.pop();
     const state = migrate({ ...emptyState(), days, daysAt: 9 });
     expect(merge(emptyState(), state).days[0].stations.length).toBe(days[0].stations.length);
+  });
+
+  it('une el día de descanso más reciente entre los dos celulares', () => {
+    const remote = { ...emptyState(), rest: 3, restAt: 5 };
+    expect(merge(emptyState(), remote).rest).toBe(3);
+    expect(ahead({ ...emptyState(), rest: 1, restAt: 9 }, remote)).toBeTrue();
   });
 
   it('empieza y termina cada día de entreno con estiramiento guiado para los dos', () => {
@@ -53,14 +87,7 @@ describe('Rutinas', () => {
       expect(last.kind).toBe('cool');
     }
   });
-  it('agrega el estiramiento a una semana editada sin perder los cambios', () => {
-    const days = defaultPlan().map(d => ({ ...d, rev: 3, stations: d.stations.slice(1, -1) }));
-    days[1] = { ...days[1], title: 'Mi día' };
-    const state = migrate({ ...emptyState(), days, daysAt: 5 });
-    expect(state.days[1].title).toBe('Mi día');
-    expect(state.days[1].stations[0].mujer?.ex ?? state.days[1].stations[0].hombre?.ex).toBe('estira-inicio');
-    expect(state.daysAt).toBe(5);
-  });
+
   it('solo usa ejercicios que existen en la biblioteca', () => {
     const ids = new Set(LIBRARY.map(e => e.id));
     for (const day of defaultPlan()) for (const s of day.stations) for (const p of PROFILES) if (s[p]) expect(ids.has(s[p]!.ex)).withContext(s[p]!.ex).toBeTrue();
