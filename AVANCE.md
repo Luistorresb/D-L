@@ -129,3 +129,12 @@ npx ng deploy --base-href=/D-L/
 - Notificaciones aunque la app esté cerrada.
 - Fotos de progreso antes y después del viaje.
 - Calendario de la llama, con los días cumplidos.
+
+## Plan de hipertrofia 6 días + descanso elegible (2026-12-17)
+- Commit dfd6fc1, publicado (main-R3QW57HQ.js).
+- 6 sesiones PPL×2: Empuje A · Pecho, Tracción A · Espalda ancha, Pierna A · Cuádriceps, Empuje B · Hombros, Tracción B · Espalda gruesa, Pierna B · Femoral y glúteo.
+- En Semana se elige el día de descanso (Lun–Dom); las sesiones se reacomodan en el mismo orden.
+- Caminata extra de Luis (20 min) tras Empuje A, Tracción A y Empuje B.
+- 22 ejercicios nuevos; 20 sin foto (muestran inicial + músculo). Pesos iniciales estimados.
+- El plan anterior se reemplaza automáticamente; el historial se conserva.
+- Punto de restauración anterior sigue disponible: tag version-2026-12-16.
